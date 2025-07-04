@@ -10,13 +10,13 @@
 - [Animation System](Animation)
 
 ## Objects
-- [Primitive Objects](objects/primitive-objects)
+- [Primitive Objects](primitive-objects)
   - Spheres
   - Planes
   - Cones
   - Cylinders
   - Hyperboloids
-- [Custom Objects (.obj)](objects/custom-objects)
+- [Custom Objects (.obj)](custom-objects)
 
 ## Textures
 - [Texture System](Textures/Overview)
