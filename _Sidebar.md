@@ -4,7 +4,7 @@
 - [Overview](Home)
 
 ## Core Concepts
-- [Ray Tracing and Materials](Ray-Tracing-and-Materials)
+- [Ray Tracing and Materials](Ray-tracing-&-Material)
 - [Scene Configuration](Scene-Configuration)
 - [Command-line Options](Command-Line-Options)
 - [Animation System](Animation)
