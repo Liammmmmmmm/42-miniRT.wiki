@@ -7,7 +7,7 @@
 - [Ray Tracing and Materials](Ray-tracing-&-Material)
 - [Scene Configuration](Scene-Configuration)
 - [Command-line Options](Command-line-options)
-- [Animation System](Animation)
+- [Animation System](Animation-System)
 
 ## Objects
 - [Primitive Objects](primitive-objects)
