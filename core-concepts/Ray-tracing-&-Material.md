@@ -8,6 +8,8 @@ Path tracing is a physically-based rendering algorithm that simulates the way li
 
 At its core, ray tracing is about launching rays from the camera (eye) into the scene to determine what light arrives at each pixel. Each ray travels until it hits an object, and at each intersection, a **new ray** is spawned depending on the surface's material. This process continues recursively, accumulating light contributions along the path.
 
+![Ray tracing illustration](https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Ray_trace_diagram.svg/330px-Ray_trace_diagram.svg.png)
+
 ### Ray Lifecycle
 
 1. **Primary ray**: Originates from the camera and travels into the scene.
