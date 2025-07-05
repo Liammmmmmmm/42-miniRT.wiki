@@ -6,7 +6,7 @@
 ## Core Concepts
 - [Ray Tracing and Materials](Ray-tracing-&-Material)
 - [Scene Configuration](Scene-Configuration)
-- [Command-line Options](Command-Line-Options)
+- [Command-line Options](Command-line-options)
 - [Animation System](Animation)
 
 ## Objects
