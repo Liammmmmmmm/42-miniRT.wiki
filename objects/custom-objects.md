@@ -1,1 +1,1 @@
-.obj
+Mathis fais cette page, t'explique comment t'as fais pour le parsing des obj (genre expliquer globalement la structure du fichier), et tu dis juste que apres tous les triangles individuellement sont gérés avec l'autre algo la et que j'en parle dans la page primitives 
