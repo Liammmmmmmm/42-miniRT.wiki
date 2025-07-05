@@ -1,150 +1,132 @@
-# Ray Tracing & Material Management
+## Primitive Shapes (Quadratic Surfaces)
 
-## Ray Tracing (in Path Tracing Context)
+At the core of this ray tracer is a minimal set of **primitive shapes**, all described or derived from **quadratic surfaces**. This choice allows analytical intersection tests, precise surface normals, and unified treatment of geometric objects without relying on tesselation or polygon meshes (except for custom OBJ models).
 
-Path tracing is a physically-based rendering algorithm that simulates the way light travels through a scene by following the paths of individual light rays. Unlike classic ray tracing which only traces a few primary and reflected rays, path tracing traces full light paths from the camera into the scene, bouncing multiple times until the light is absorbed or escapes.
+### Mathematical Foundation
 
-### Core Idea
+All these shapes are either:
 
-At its core, ray tracing is about launching rays from the camera (eye) into the scene to determine what light arrives at each pixel. Each ray travels until it hits an object, and at each intersection, a **new ray** is spawned depending on the surface's material. This process continues recursively, accumulating light contributions along the path.
+* Directly defined by an **implicit second-degree equation** of the form:
 
-![Ray tracing illustration](https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Ray_trace_diagram.svg/330px-Ray_trace_diagram.svg.png)
+$$
+Ax^2 + By^2 + Cz^2 + Dxy + Exz + Fyz + Gx + Hy + Iz + J = 0
+$$
 
-### Ray Lifecycle
+* Or can be **reduced** to simpler forms of this type through symmetry and coordinate alignment (e.g. cones, cylinders, hyperboloids along the Y-axis).
 
-1. **Primary ray**: Originates from the camera and travels into the scene.
-2. **Intersection**: If the ray hits an object, shading is computed based on the material at the intersection point.
-3. **Secondary ray**: A new ray is spawned from the hit point, often in a random direction determined by the material’s properties (diffuse, reflective, refractive...).
-4. **Recursion / Path continuation**: The new ray continues the process. The path may end if:
-
-   * The ray doesn't hit anything.
-   * The material absorbs it.
-   * Russian Roulette terminates the path probabilistically to avoid infinite recursion.
-
-The final pixel color is an **average of many such paths**, which converge toward the physically correct lighting solution over time.
-
-## Material Management
-
-### Overview
-
-The rendering engine uses a physically-inspired material system. Each material controls how rays interact with surfaces by stochastically selecting between diffuse reflection, specular reflection, and transmission. This is not a strict BRDF-based model: instead of evaluating continuous reflectance functions, the system uses discrete probability choices and physically-motivated heuristics to simulate realistic material behavior.
-
-Materials are described by physical properties such as roughness, metallicity, and index of refraction. These parameters guide the behavior of the scattering model via probabilistic branching (e.g. Russian roulette) rather than through explicit BRDF evaluation.
-
-#### Note on the material system design
-
-This material system was developed incrementally without deep initial expertise in rendering theory. It started from simple models and gradually incorporated more features—like microfacet sampling and metallic reflections—based on practical observations and improvements rather than formal physically-based definitions.
-
-As a result, the system does not implement a mathematically rigorous BRDF. Instead, it relies on a collection of heuristics and discrete decisions shaped by trial, error, and progressive refinement. This pragmatic approach prioritizes visual plausibility and functionality over strict adherence to rendering theory or physical correctness.
-
-Readers should therefore understand that this is a practical and evolving system, not an expert-level physically-based renderer.
-
-### Material Properties
-
-| Property             | Type             | Description                                                                          |
-| -------------------- | ---------------- | ------------------------------------------------------------------------------------ |
-| `color`              | `t_fcolor`       | Base color (used as albedo or specular tint depending on context)                    |
-| `emission_color`     | `t_fcolor`       | Emissive color for light-emitting materials                                          |
-| `emission_strength`  | `float`          | Strength of emitted light                                                            |
-| `metallic_value`     | `float` ∈ \[0,1] | Controls bounce type: 0 = dielectric, 1 = metallic, intermediate = probabilistic mix |
-| `roughness_value`    | `float` ∈ \[0,1] | Micro-surface roughness (affects specular reflection)                                |
-| `ior`                | `float` ≥ 0      | Index of refraction; if > 0, enables dielectric behavior (glass, water, etc.)        |
-| `transmission_value` | `float` ∈ \[0,1] | Proportion of transmitted light (0 = opaque, 1 = fully transmissive)                 |
-| `ao_value`           | `float` ∈ \[0,1] | Ambient occlusion factor (modulates indirect lighting)                               |
-
-### BRDF Naming and Models
-
-* **Diffuse**: Lambertian reflection for non-metallic opaque surfaces.
-* **Specular Metal**: Fresnel-Schlick + GGX microfacet reflection.
-* **Dielectric**: Fresnel-based probabilistic reflection/refraction using Snell’s law.
-* **Importance Sampling**: For environment maps.
+This allows computing ray intersections by substituting the ray equation into the surface equation, resulting in a **quadratic equation in t** (the ray parameter), which is solvable analytically.
 
 ---
 
-## Internal Logic of Material Handling
+### Supported Primitives
 
-The main entry point is `material_manager_v3`, which applies a roulette-based decision process to determine the ray interaction. It updates the ray direction (`ray->dir`), the carried power (`*power`), and adds contributions to `*accumulation`.
 
-### Step-by-Step Logic
+TODO: AJOUTER UNE IMAGE DES PRIMITIVES
 
-1. **Emission**
 
-   * If `emission_strength > 0`, the emitted light is directly added:
+#### Sphere (`sp`)
 
-     ```c
-     *accumulation += emission_color * emission_strength * *power
-     ```
+A sphere is defined by a center point `C` and a radius `r`. Its implicit equation is:
 
-2. **Metallic vs Dielectric Decision**
-
-   * If `metallic_value == 1.0`: purely metallic
-   * If `metallic_value == 0.0`: purely dielectric
-   * Otherwise: use `metallic_value` as a probability
-
-     ```c
-     if (random() < metallic_value) metallic
-     else dielectric
-     ```
-
-3. **Metallic Bounce**
-
-   * Reflect the ray using **GGX microfacet** normal (if `roughness > 0`)
-   * Apply **Fresnel-Schlick** to modulate color based on view angle (cos θ)
-   * Scale `*power` by the Fresnel result
-
-4. **Dielectric Bounce**
-
-   * If `ior > 0`:
-
-     * Compute **Fresnel reflectance** (Schlick approximation)
-     * Use roulette to choose:
-
-       * **Reflect** if `random() < reflectance`
-       * Else, consider transmission:
-
-         * If `transmission_value == 1.0`: transmit
-         * If `transmission_value == 0.0`: diffuse bounce
-         * Otherwise: another roulette between transmission and diffusion
-   * If `ior == 0`: diffuse bounce
-
-5. **Diffuse Bounce (Lambertian)**
-
-   * Default fallback
-   * Sample hemisphere using cosine-weighted distribution
-   * Add indirect light:
-
-     ```c
-     *accumulation += hit_color * *power * compute_light()
-     ```
-   * If environment map is present, use **importance sampling**:
-
-     * Sample direction from environment PDF
-     * Evaluate color and apply correction with `costheta / pdf`
-
-6. **Ray Update**
-
-   * A new direction is chosen according to the selected bounce
-   * The ray’s origin is updated to the intersection point
-   * The direction is set to the computed bounce direction
+$$
+(x - x_0)^2 + (y - y_0)^2 + (z - z_0)^2 = r^2
+$$
 
 ---
 
-### Example: Mixed Material Behavior
+#### Infinite Plane (`pl`)
 
-Consider a material with:
+A degenerate quadric defined by a normal vector and a point:
 
-* `metallic_value = 0.7`
-* `roughness_value = 0.5`
-* `ior = 1.5`
-* `transmission_value = 0.4`
+$$
+\vec{n} \cdot (\vec{p} - \vec{p}_0) = 0
+$$
 
-Each bounce behaves as follows:
+* Treated as a special case: no curvature, infinite in extent.
 
-* **70% of the time** → metallic reflection using GGX
-* **30% of the time** → dielectric logic:
+---
 
-  * \~4% chance to reflect (based on Fresnel at shallow angles)
-  * \~96% chance to either:
+### Cylinder (finite)
 
-    * Transmit light (if chosen in the second roulette)
-    * Or diffuse (if transmission roulette fails)
+Generalized quadric surface of the form:
+
+$$
+x^2 + y^2 = r^2
+$$
+
+This represents an infinite cylinder along the Z-axis. In your ray tracer, cylinders are **oriented along an arbitrary axis** and **clipped to a fixed height**.
+
+They are composed of:
+
+* a **lateral surface** (nappe) following the quadric above,
+* **two end caps** (disks) to close the shape.
+
+The actual intersection checks involve:
+
+* solving the quadratic equation for the nappe,
+* then checking whether the hit lies within the height bounds,
+* and testing intersection with the caps if necessary.
+
+---
+
+### Cone (finite)
+
+Special case of the general quadric:
+
+$$
+x^2 + y^2 = (k z)^2
+$$
+
+Where `k` is the slope, related to the cone's opening angle.
+
+As with the cylinder:
+
+* the cone is **oriented along a custom axis**,
+* **clipped to a finite height**, starting at the base and going to the apex.
+
+The cone is composed of:
+
+* the **lateral surface** defined by the equation above,
+* **one circular cap** at the base (a disk perpendicular to the axis).
+
+Only intersections inside the height bounds are valid.
+
+---
+
+#### Hyperboloid (`hb`)
+
+Generalized quadric of the form:
+
+$$
+\frac{x^2}{a^2} + \frac{y^2}{b^2} - \frac{z^2}{c^2} = k
+$$
+
+Where `k` controls the curvature shape:
+
+* `k > 0`: Two-sheet hyperboloid
+* `k = 0`: Cone
+* `k < 0`: One-sheet hyperboloid
+
+This primitive is very flexible and can represent more complex, smooth curved surfaces. Like cones and cylinders, it is oriented along a custom axis and clipped to a fixed height.
+
+---
+
+#### Triangle (via OBJ)
+
+Triangles are **not** analytical surfaces but are supported via:
+
+* Custom OBJ loading (`cu`): meshes are decomposed into triangle primitives.
+* Possibly built-in triangle definition if needed.
+
+Intersection is computed via Möller–Trumbore or barycentric methods. They are **slower** than quadrics and used only when necessary (complex models, non-analytical shapes).
+
+---
+
+### Why Quadratics?
+
+Choosing quadrics over polygons or voxel grids has multiple advantages:
+
+* **Analytical intersection**: Fast and exact (no approximations).
+* **Smooth curvature**: Ideal for realistic shading and lighting (esp. specular and reflections).
+* **Less memory**: No need to store millions of triangles.
+* **Consistent normals**: Derived directly from the surface derivative, no normal maps needed (though supported).
