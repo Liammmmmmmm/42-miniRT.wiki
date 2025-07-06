@@ -1,0 +1,1 @@
+Explication du passage d'un fichier HDR en buffer image 

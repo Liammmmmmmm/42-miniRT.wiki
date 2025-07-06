@@ -19,28 +19,28 @@
 - [Custom Objects (.obj)](custom-objects)
 
 ## Textures
-- [Texture System](Textures/Overview)
-  - [BMP Parsing](Textures/BMP-Parsing)
-  - [PNG Parsing](Textures/PNG-Parsing)
-  - [HDR Parsing](Textures/HDR-Parsing)
+- [Texture System](Textures)
+  - [BMP Parsing](BMP-Parsing)
+  - [PNG Parsing](PNG-Parsing)
+  - [HDR Parsing](HDR-Parsing)
 
 ## Lighting and Caustics
-- [Lights](Lighting/Lights)
-- [Caustics and Photon Mapping](Lighting/Caustics)
+- [Lights](Lights)
+- [Caustics and Photon Mapping](Caustics)
   - KD-Tree Implementation
 
 ## Acceleration Structures
-- [Bounding Volume Hierarchy (BVH)](Acceleration/BVH)
+- [Bounding Volume Hierarchy (BVH)](BVH)
 
 ## UI and Tools
-- [UI Architecture](UI/Architecture)
+- [UI Architecture](UI Components)
   - Buttons
   - Inputs
   - Selects
   - Color Picker
-- [Text Rendering (TTF)](UI/Text-Rendering)
+- [Text Rendering (TTF)](TTF-Rendering)
 
 ## Post-Processing
-- [Upscaling Techniques](Post-Processing/Upscaling)
+- [Upscaling Techniques](Post-Processing)
   - Bilinear
   - Bicubic
