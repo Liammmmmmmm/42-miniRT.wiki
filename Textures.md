@@ -1,0 +1,1 @@
+Description globale du fonctionnement des textures
