@@ -33,7 +33,7 @@
 - [Bounding Volume Hierarchy (BVH)](BVH)
 
 ## UI and Tools
-- [UI Architecture](UI Components)
+- [UI Architecture](UI-Components)
   - Buttons
   - Inputs
   - Selects
