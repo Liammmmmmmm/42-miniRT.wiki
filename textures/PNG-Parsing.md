@@ -124,59 +124,121 @@ L’important, c’est que **les codes sont préfix-free** : aucun code n’est 
 
 ---
 
-La premiere étape pour décoder un block, est de récupérer la table de huffman nécéssaire à décoder ce block. Or cette table est elle même compressée via huffman.
+#### Lecture des tables Huffman dynamiques
 
-A reformuler bien :)
+Quand un bloc utilise une **table de Huffman dynamique**, la première étape est de lire les informations qui vont permettre de reconstruire cette table. Cela peut sembler ironique : **pour décompresser les données, il faut d'abord décompresser… la table de décompression.** Il va en effet falloir créer une table de huffman temporaire pour décoder la table de huffman.
 
-Donc en gros on commence avec un gros block de bits
-Ce block la premiere chose qu'on fait c'est lire les 5 premiers bits. Le nombre que ça donne on va l'appeler `hlit`. On lui additionne 257 et ce sera le nombre de symboles / longeures.
-Qu'est ce que les symboles/logueures ? On verra plus tard qu'on récuperera a chaque lecture un nombre (de 0 a 285, car comme on lis 5 bit au plus on a `11111` ce qui donne 31 + 257 = 285). Si ce nombre est de 0 a 255 c'est que c'est directement cette valeur en brut a ajouter. Imaginons on est en train de lire le premier truc et que ça nous donne jsp 145 ça veut dire que la valeur du premier octet de ta chaine décodée est 145 tout simplement.
-Si on a le nombre 256 ça veut dire qu'on est a la fin du block et donc on arrete de lire.
-et apres les symboles suivants sont ceux qu'on peut appeller des symboles de repetition. On en a donc entre 0 et 31 selon le nombre lu dans les 5 premier bit et je détaillerai ça plus tard.
+On commence donc par lire **3 entiers** directement dans le bitstream :
 
-On peut maintenant lire les 5 bits suivant. Ceux la on va stoquer le nombre dans `hdist` + 1 et ça sera pour notre table de distance. Ce qu'il faut savoir pour le moment c'est que cette table est un peu a part et on la detaillera plus tard, et le nombre stoqué sera donc entre 1 et 32
+* `HLIT` (5 bits) → Nombre de **longueur de codes pour les symboles Littéral/Longueur**, **moins 257**
+* `HDIST` (5 bits) → Nombre de **longueur de codes pour les distances**, **moins 1**
+* `HCLEN` (4 bits) → Nombre de **longueur de codes pour coder HLIT+HDIST**, **moins 4**
 
-Et pour finir on lit 4 bit de plus, donc un nombre entre 0 et 15 auquel on ajoute 4 donc entre 4 et 19, et on l'appelle `hclen`. Ça ça va nous donner de quoi décoder les deux tables precedentes, car en effet on a leurs longueurs mais c'est tout on a rien d'autre et surtout pas de data. Pourquoi on a pas ces data ? Car les tables qui permetterons de decoder les données finales sont elles meme compréssés et encodées avec le meme algo et une table réduite, et cette table c'est `hclen`
+Pour résumer :
 
-On va donc partir sur notre premiere vrai étape : **décoder la micro table `hclen`**
-Donc premier truc qu'on va faire c'est lire des logueurs données par `hclen`. Chaque longueur est encodée sur 3 bit (donc ça donne entre 0 et 7) et on en lis hclen fois (si les 4 bits lus étaient par exemple 2, on a ajouté 4 et on lis donc 6x 3 bits et on aura donc une liste de 6 longueurs)
+* On lit **HLIT + 257** longueurs de codes pour les **symboles** (0–285)
+* On lit **HDIST + 1** longueurs de codes pour les **distances**
+* On lit **HCLEN + 4** longueurs de codes pour les **longueurs de code**, elles-mêmes encodées via une mini-table de Huffman temporaire
 
-Ces valeurs on va les ordonner dans un tableau de taille 19 (nombre max  de valeurs lisible) et dans un ordre standard qui nous est donné : `16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15` (la premiere valeur qu'on a lue sera a l'index 16, la deuxieme 17, la troisieme 18, la quatrieme 0 etc) Toutes les valeurs non remplies seront a 0.
+---
 
-On a donc a ce niveau un tableau de 19 valeurs entre 0 et 7, et chaque nombre correspond a la taille du `huffman code` qu'on va générer apres.
-> Mais qu'est ce que c'est que c'est huffman codes ?
-On y arrive tout de suite.
-On va faire un deuxieme tableau de 19, et pour chaque code huffman.
+#### À quoi servent HLIT, HDIST et HCLEN ?
 
-Et donc on y vient, un code huffman ça va etre une suite binaire unique et qui ne pourras pas se supperposer avec une autre. **JE M'EXPLIQUE**
-Imaginons qu'on ait plus un tableau de 0 a 18, mais un tableau de `A` à `D`. On va faire en sorte de donner aux symboles (ici lettre de A à D) les plus frequents la taille la plus petites.
-On pourrait donc avoir comme tableau de tailles
+Voici ce que représentent concrètement ces valeurs :
+
+##### HLIT (Number of Literal/Length codes)
+
+Il indique combien de **symboles** différents sont utilisés dans ce bloc :
+
+* Valeur lue sur 5 bits
+* Vraie valeur : `HLIT + 257` (donc entre 257 et 286)
+* Ces symboles incluent les 256 octets possibles (valeurs littérales), plus les longueurs (257–285), plus éventuellement un code de fin (256)
+
+##### HDIST (Number of Distance codes)
+
+Il indique combien de **codes de distance** sont définis :
+
+* Valeur lue sur 5 bits
+* Vraie valeur : `HDIST + 1` (donc entre 1 et 32)
+* Ces codes servent à indiquer les **"combien en arrière"** dans les références LZ77
+
+##### HCLEN (Number of Code Length codes)
+
+Il indique combien de longueurs de code sont utilisées pour **encoder les deux tableaux précédents** (HLIT et HDIST) :
+
+* Valeur lue sur 4 bits
+* Vraie valeur : `HCLEN + 4` (entre 4 et 19)
+* Ces longueurs sont lues dans un ordre précis (spécifié par la spec), puis utilisées pour créer une table Huffman temporaire
+
+> Une fois cette mini-table construite, on l’utilise pour lire les vraies longueurs de code des symboles (literals/lengths + distances), puis à partir de ça on reconstruit les **2 vraies tables Huffman** du bloc.
+
+
+#### Décoder notre mini-table temporaire
+
+La première vraie étape consiste à **décoder la mini-table Huffman** temporaire, qui va nous permettre de lire les vraies longueurs de code des symboles du bloc.
+
+On commence donc par lire `HCLEN + 4` longueurs de code. Chacune de ces longueurs est encodée sur **3 bits**, donc elles vont de 0 à 7.
+
+Ces valeurs ne sont **pas** directement stockées dans l’ordre des indices 0 à 18. Elles doivent être placées dans un tableau de **19 entrées** en suivant un ordre précis imposé par la spécification DEFLATE :
+
+```
+[16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]
+```
+
+Autrement dit, la **première** longueur de code qu’on lit ira dans la case **16**, la deuxième dans la case **17**, la troisième dans la case **18**, la quatrième dans la case **0**, etc. Les **19 - (HCLEN + 4)** valeurs restantes seront remplies avec des zéros.
+
+---
+
+On se retrouve alors avec un tableau de 19 entiers entre 0 et 7. Chacun représente la **longueur du code Huffman** associé à son index. À partir de ce tableau, on peut générer la **table Huffman temporaire**, qui nous permettra de lire les longueurs de code des symboles du bloc (literals/lengths et distances).
+
+##### Rappel du principe du Huffman
+
+On a vu que Huffman consiste à attribuer des **codes binaires courts aux symboles fréquents** et des **codes plus longs aux symboles rares**, tout en garantissant que **chaque code est unique et préfix-free** (aucun code n’est préfixe d’un autre).
+
+Prenons un exemple simplifié :
+
+Supposons que nos symboles soient `A`, `B`, `C`, `D` et que leurs longueurs de code soient :
 ```
 A: 2
 B: 3
 C: 3
 D: 2
 ```
-Ce qui signifirait que A et D sont les lettres les plus frequentes dans la chaine encodéee. Et on donnerait finnalement ce fameux code huffman a chaque lettre, par exemple :
+
+Ça signifie que `A` et `D` sont plus fréquents que `B` et `C`. On peut leur attribuer les codes suivants :
 ```
 A: 00
 B: 100
 C: 101
 D: 01
 ```
-Et la nos codes ne sont pas supperposables. Par exemple si on a la chaine 01101000110001
-On commence a la lire, premier bit 0, aucun symbole. deuxieme bit 1 : ça nous donne 01, on a un symbole qui correspond et aucun autre qui commence pareil, c'est donc un D.
-Je met donc en gras ce qu'on a lu : **01**101000110001
-Ensuite si on continue on a donc un 1, et on sait que si on commence par un 1 on ne peut pas faire que 2 bit de long. On lis donc les 2 suivants. On a ici 101 et hop, c'est un C
-**01101**000110001
-On continue, on a 00 puis 01 donc un A et encore un D.
-**011010001**10001
-Puis hop, 100 un B, et on fini avec 01 encore un D
-**01101000110001**
 
-On a donc dans cette chaine de seulement 14 bits DCADBD
+Ces codes sont valides : aucun n’est ambigu, aucun n’est préfixe d’un autre.
 
-Le principe avec notre tableau de 19 est exactement le meme sauf que au lieux que a chaque code de huffman lu on ne retourne pas A, B, C ou D mais un nombre entre 0 et 18 correspondant simplement a l'index du code dans le tableau.
+Imaginons maintenant une chaîne compressée : `01101000110001`
+
+Décodons-la, bit par bit :
+
+* On lit `01` → correspond à `D`
+* On lit `101` → correspond à `C`
+* On lit `00` → correspond à `A`
+* On lit `01` → correspond à `D`
+* On lit `100` → correspond à `B`
+* On lit `01` → encore un `D`
+
+Ce qui donne la chaîne décompressée : **D C A D B D**
+
+---
+
+##### Retour au format DEFLATE
+
+Dans notre cas, les symboles ne sont pas `A`, `B`, `C`, `D`, mais des **entiers de 0 à 18**. Chaque code Huffman lu dans le bitstream correspondra à un **index dans notre tableau de longueurs**. Ce tableau, à son tour, nous permettra de lire les longueurs des vrais symboles (literals/lengths et distances) du bloc.
+
+
+
+
+A continuer :)
+
 
 Donc maintenant on peut passer a notre seconde etape : **décoder les deux tables `hlit` et `hdist`**
 
