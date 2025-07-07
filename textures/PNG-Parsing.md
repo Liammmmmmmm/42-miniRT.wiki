@@ -1,182 +1,186 @@
-La parsing d'un fichier PNG est loin d'être une chose facile, et nottament la compression DEFLATE qui est loin d'être facile a comprendre.
+[French version of the page here](PNG-Parsing-FR)
 
-On trouve déjà beaucoup de documentation sur le sujet, mais j'ai personnelement eu beaucoup de mal a comprendre son fonctionnement concret. Mon but ici sera donc de l'expliquer étape par étape, au mieux et avec mes mots. En espérant que cela puisse aider des gens dans ce périple du parsing de png !
+Parsing a PNG file is far from easy, especially the DEFLATE compression, which is particularly hard to understand.
+
+There's already a lot of documentation on the subject, but I personally had a hard time grasping how it actually works. My goal here is to explain it step by step, as clearly as possible and in my own words. Hopefully this will help others on their journey through the jungle of PNG parsing!
 
 ---
 
-## Structure de base d’un fichier PNG
+## Basic Structure of a PNG File
 
-Un fichier PNG commence toujours par une signature de **8 octets** :
+A PNG file always starts with an **8-byte signature**:
 
 ```
 89 50 4E 47 0D 0A 1A 0A
 ```
 
-Cette séquence permet d’identifier le fichier comme étant un PNG, tout en détectant certains types d’erreurs (par exemple des problèmes d'encodage de texte ou de transmission réseau).
+This sequence identifies the file as a PNG and helps detect certain types of errors (like text encoding issues or network transmission problems).
 
-Ensuite, le fichier est constitué de **chunks** (ou blocs), chacun ayant une structure stricte :
+The rest of the file is made up of **chunks**, each following a strict structure:
 
-* **Longueur** (4 octets, big-endian) : taille des données du chunk
-* **Type** (4 octets ASCII) : identifie la nature du chunk (ex. `IHDR`, `IDAT`, `IEND`, etc.)
-* **Données** (n octets) : contenu du chunk proprement dit
-* **CRC** (4 octets) : somme de contrôle sur le type et les données, utilisée pour vérifier l’intégrité (je ne l'ai pas utilisé personnelement, mais pour être sur des donnés reçu il vaut mieux le vérifier)
+* **Length** (4 bytes, big-endian): size of the chunk data
+* **Type** (4 ASCII bytes): identifies the chunk's purpose (`IHDR`, `IDAT`, `IEND`, etc.)
+* **Data** (n bytes): the actual content of the chunk
+* **CRC** (4 bytes): checksum over the type and data, used for integrity checking (I didn’t use it personally, but for data validation it’s best to verify it)
 
-Le format PNG est basé sur ces chunks pour permettre un traitement progressif : comme il a été conçu pour le web, il permettait aux navigateurs de commencer à charger une image avant d’avoir tout reçu.
+The PNG format is chunk-based to allow progressive processing — it was designed for the web, so browsers could begin loading an image before receiving the entire file.
 
-### Types de chunks
+### Chunk Types
 
-Les types de chunks sont sensibles à la casse (majuscules/minuscules). Les lettres du type indiquent des informations sur le chunk :
+Chunk types are case-sensitive. The letters in the type carry information:
 
-* Une **majuscules** dans la première lettre indique un **chunk critique** : il est indispensable pour pouvoir afficher l’image (`IHDR`, `IDAT`, `IEND`, etc.).
-* Une **minuscule** indique un chunk **optionnel** : il contient des métadonnées ou des informations supplémentaires (`tEXt`, `pHYs`, `tIME`, etc.), mais peut être ignoré sans empêcher l’affichage.
+* An **uppercase** first letter indicates a **critical chunk**: it's required to display the image (`IHDR`, `IDAT`, `IEND`, etc.)
+* A **lowercase** first letter indicates an **optional chunk**: it carries metadata or extra info (`tEXt`, `pHYs`, `tIME`, etc.), but can be safely ignored when displaying the image
 
-## Chunks critiques
+## Critical Chunks
 
-Je ne parlerai ici **d’aucun chunk optionnel**, car je n’en ai personnellement pas eu besoin pour mon parser.
+I will only discuss **critical chunks**, as I didn’t need any optional ones for my parser.
 
-Je ne détaillerai pas non plus l’un des quatre chunks critiques : **PLTE**. Le format PNG supporte l’utilisation de palettes de couleurs, mais c’est devenu assez rare, donc j’ai choisi de les ignorer.
+I will also skip one of the four critical chunks: **PLTE**. PNG supports palette-based color images, but it's fairly uncommon nowadays, so I chose to ignore it.
 
-> ⚠️ Mon parser est donc **incompatible** avec les PNG qui utilisent une palette.
+> ⚠️ My parser is therefore **incompatible** with PNGs that use a palette.
 
 ---
 
 ### IHDR
 
-C’est le **premier chunk** d’un fichier PNG, et il contient les **informations globales** de l’image :
+This is the **first chunk** in a PNG file, and it contains **global image info**:
 
-* **Largeur** de l’image (4 octets, big-endian)
-* **Hauteur** de l’image (4 octets)
-* **Profondeur de bits** (1 octet) — par exemple 8 pour 8 bits par composante
-* **Type de couleur** (1 octet) — ex. 2 = RGB, 6 = RGBA, etc.
-* **Méthode de compression** (1 octet) — toujours 0 (DEFLATE)
-* **Méthode de filtrage** (1 octet)
-* **Méthode d’entrelacement** (1 octet) — 0 = pas d’entrelacement, 1 = interlace Adam7
+* **Width** of the image (4 bytes, big-endian)
+* **Height** of the image (4 bytes)
+* **Bit depth** (1 byte) — for example, 8 means 8 bits per component
+* **Color type** (1 byte) — e.g., 2 = RGB, 6 = RGBA, etc.
+* **Compression method** (1 byte) — always 0 (DEFLATE)
+* **Filtering method** (1 byte)
+* **Interlace method** (1 byte) — 0 = no interlace, 1 = Adam7 interlace
 
-> Personnellement, je n’ai pas géré les deux derniers champs, car je n’en ai pas eu besoin : tous mes tests ont été faits sur des PNG non entrelacés et sans traitement spécial de filtrage.
+> Personally, I didn’t implement the last two fields because I didn’t need them: all my tests used non-interlaced PNGs with no special filtering.
 
 ---
 
 ### IEND
 
-Ce chunk **ne contient aucune donnée**. Il sert juste à marquer la **fin du fichier PNG**.
-Il doit toujours être **le dernier chunk** du fichier.
+This chunk contains **no data**. It simply marks the **end of the PNG file**.
+It must always be **the final chunk** in the file.
 
 ---
 
 ### IDAT
 
-Ce chunk contient **les données d’image proprement dites**, mais elles sont **compressées** (avec DEFLATE).
+This chunk holds the **actual image data**, but it's **compressed** (with DEFLATE).
 
-Il peut y avoir **plusieurs chunks IDAT** consécutifs : les données doivent être simplement concaténées dans l’ordre pour reconstituer le flux à décompresser.
+There can be **multiple consecutive IDAT chunks** — the data must simply be concatenated in order to reconstruct the full DEFLATE stream.
 
-Dans mon cas, j’ai fait simple : j’ai fusionné tous les IDAT rencontrés, puis j’ai tout décompressé **en une seule fois**.
+In my case, I kept it simple: I merged all the IDAT chunks I encountered, then decompressed everything **in one go**.
 
-C’est cette décompression qui arrive dans la partie suivante… et c’est là que les choses sérieuses commencent. Accrochez-vous.
+This decompression process is what we’ll tackle next… and this is where things get serious. Brace yourself.
 
-## Décompression
+## Decompression
 
-Le format PNG utilise l'algorithme de compression **DEFLATE**.
+PNG uses the **DEFLATE** compression algorithm.
 
-Cette méthode combine deux idées majeures :
+This method combines two major ideas:
 
-* **LZ77** : un algorithme de compression par dictionnaire. Il détecte des séquences répétées et les remplace par des références (distance + longueur) à des occurrences précédentes dans le flux.
-* **Huffman** : un codage entropique qui attribue des codes binaires plus courts aux symboles les plus fréquents.
+* **LZ77**: a dictionary-based algorithm. It finds repeated sequences and replaces them with references (distance + length) to earlier occurrences in the stream.
+* **Huffman coding**: an entropy encoding scheme that assigns shorter binary codes to more frequent symbols.
 
-Le résultat est un **bitstream compressé**, c’est-à-dire une suite de **bits** (et non d’octets alignés). C’est crucial à comprendre : **on lit bit par bit**, car le codage de Huffman est **à taille variable**, donc on ne peut pas lire proprement en blocs de 8 bits.
+The result is a **compressed bitstream**, meaning a sequence of **bits** (not byte-aligned). This is critical: **we read bit by bit**, because Huffman coding is **variable-length**, so we can’t cleanly read it in 8-bit chunks.
 
-Ce flux de bits est divisé en **blocs DEFLATE** consécutifs. Chaque bloc peut :
+This bitstream is made of **consecutive DEFLATE blocks**. Each block can be:
 
-* être **non compressé** (cas rare, bloc "stored")
-* utiliser **une table de Huffman fixe**
-* utiliser **une table de Huffman dynamique**, transmise dans le bloc lui-même
+* **Uncompressed** (rare case, "stored" block)
+* Using a **fixed Huffman table**
+* Using a **dynamic Huffman table**, transmitted inside the block itself
 
-Dans le cas des PNG, on rencontre **presque toujours** des blocs avec **table de Huffman dynamique** (c’est donc le seul que j'ai géré de mon coté).
+In PNG files, you’ll **almost always** encounter blocks with **dynamic Huffman tables** (which is the only kind I handled).
 
+Before diving into the actual parsing, here’s a quick recap:
 
-Avant d’attaquer la lecture réelle, un petit rappel utile :
-Le principe du codage de Huffman, c’est de représenter les symboles (par exemple un octet ou un couple "longueur/distance") par des **codes binaires de taille variable**.
-Un symbole fréquent aura un code court (genre 2 ou 3 bits), un symbole rare aura un code long (parfois jusqu’à 15 bits).
+The idea behind Huffman coding is to represent symbols (e.g., a byte or a "length/distance" pair) with **variable-length binary codes**.
+A frequent symbol gets a short code (e.g., 2 or 3 bits), a rare symbol gets a long one (up to 15 bits).
 
-L’important, c’est que **les codes sont préfix-free** : aucun code n’est le préfixe d’un autre. Cela garantit qu’en lisant les bits un par un, on sait toujours quand un code est complet.
+The key point is that **the codes are prefix-free**: no code is the prefix of another. This ensures that by reading bit by bit, you always know when a code ends.
 
-> On verra un exemple concret quand on construira une table Huffman à partir du flux compressé.
-
----
-
-### Lecture des tables Huffman dynamiques
-
-Quand un bloc utilise une **table de Huffman dynamique**, la première étape est de lire les informations qui vont permettre de reconstruire cette table. Cela peut sembler ironique : **pour décompresser les données, il faut d'abord décompresser… la table de décompression.** Il va en effet falloir créer une table de huffman temporaire pour décoder la table de huffman.
-
-On commence donc par lire **3 entiers** directement dans le bitstream :
-
-* `HLIT` (5 bits) → Nombre de **longueur de codes pour les symboles Littéral/Longueur**, **moins 257**
-* `HDIST` (5 bits) → Nombre de **longueur de codes pour les distances**, **moins 1**
-* `HCLEN` (4 bits) → Nombre de **longueur de codes pour coder HLIT+HDIST**, **moins 4**
-
-Pour résumer :
-
-* On lit **HLIT + 257** longueurs de codes pour les **symboles** (0–285)
-* On lit **HDIST + 1** longueurs de codes pour les **distances**
-* On lit **HCLEN + 4** longueurs de codes pour les **longueurs de code**, elles-mêmes encodées via une mini-table de Huffman temporaire
+> We’ll see a concrete example when we build a Huffman table from the compressed stream.
 
 ---
 
-### À quoi servent HLIT, HDIST et HCLEN ?
+### Reading Dynamic Huffman Tables
 
-Voici ce que représentent concrètement ces valeurs :
+When a block uses a **dynamic Huffman table**, the first step is reading the information needed to reconstruct that table. Ironically, this means: **to decompress the data, you must first decompress… the decompression table.** We’ll need to build a temporary Huffman table to decode the actual Huffman tables.
+
+We start by reading **3 integers** directly from the bitstream:
+
+* `HLIT` (5 bits) → Number of **Literal/Length code lengths**, **minus 257**
+* `HDIST` (5 bits) → Number of **Distance code lengths**, **minus 1**
+* `HCLEN` (4 bits) → Number of **Code Length code lengths**, **minus 4**
+
+To summarize:
+
+* Read **HLIT + 257** code lengths for **symbols** (0–285)
+* Read **HDIST + 1** code lengths for **distances**
+* Read **HCLEN + 4** code lengths for the **code lengths**, themselves encoded using a tiny temporary Huffman table
+
+---
+
+### What Are HLIT, HDIST, and HCLEN For?
+
+Here’s what those values actually represent:
 
 #### HLIT (Number of Literal/Length codes)
 
-Il indique combien de **symboles** différents sont utilisés dans ce bloc :
+Indicates how many **symbol codes** are used in the block:
 
-* Valeur lue sur 5 bits
-* Vraie valeur : `HLIT + 257` (donc entre 257 et 286)
-* Ces symboles incluent les 256 octets possibles (valeurs littérales), plus les longueurs (257–285), plus éventuellement un code de fin (256)
+* Read as 5 bits
+* Actual value: `HLIT + 257` (i.e., 257 to 286)
+* These include the 256 possible literal bytes, plus lengths (257–285), and possibly the end code (256)
 
 #### HDIST (Number of Distance codes)
 
-Il indique combien de **codes de distance** sont définis :
+Indicates how many **distance codes** are defined:
 
-* Valeur lue sur 5 bits
-* Vraie valeur : `HDIST + 1` (donc entre 1 et 32)
-* Ces codes servent à indiquer les **"combien en arrière"** dans les références LZ77
+* Read as 5 bits
+* Actual value: `HDIST + 1` (i.e., 1 to 32)
+* These codes are used to indicate how far back to go in LZ77 references
 
 #### HCLEN (Number of Code Length codes)
 
-Il indique combien de longueurs de code sont utilisées pour **encoder les deux tableaux précédents** (HLIT et HDIST) :
+Indicates how many code lengths are used to **encode the two previous tables** (HLIT and HDIST):
 
-* Valeur lue sur 4 bits
-* Vraie valeur : `HCLEN + 4` (entre 4 et 19)
-* Ces longueurs sont lues dans un ordre précis (spécifié par la spec), puis utilisées pour créer une table Huffman temporaire
+* Read as 4 bits
+* Actual value: `HCLEN + 4` (from 4 to 19)
+* These values are read in a specific order (as per the spec) and used to build a temporary Huffman table
 
-> Une fois cette mini-table construite, on l’utilise pour lire les vraies longueurs de code des symboles (literals/lengths + distances), puis à partir de ça on reconstruit les **2 vraies tables Huffman** du bloc.
-
-
-### Décoder notre mini-table temporaire
-
-La première vraie étape consiste à **décoder la mini-table Huffman** temporaire, qui va nous permettre de lire les vraies longueurs de code des symboles du bloc.
-
-On commence donc par lire `HCLEN + 4` longueurs de code. Chacune de ces longueurs est encodée sur **3 bits**, donc elles vont de 0 à 7.
-
-Ces valeurs ne sont **pas** directement stockées dans l’ordre des indices 0 à 18. Elles doivent être placées dans un tableau de **19 entrées** en suivant un ordre précis imposé par la spécification DEFLATE :
-
-```
-[16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]
-```
-
-Autrement dit, la **première** longueur de code qu’on lit ira dans la case **16**, la deuxième dans la case **17**, la troisième dans la case **18**, la quatrième dans la case **0**, etc. Les **19 - (HCLEN + 4)** valeurs restantes seront remplies avec des zéros.
+> Once this mini-table is built, it’s used to read the real code lengths for the symbols (literals/lengths + distances), from which we can reconstruct the **two actual Huffman tables** for the block.
 
 ---
 
-On se retrouve alors avec un tableau de 19 entiers entre 0 et 7. Chacun représente la **longueur du code Huffman** associé à son index. À partir de ce tableau, on peut générer la **table Huffman temporaire**, qui nous permettra de lire les longueurs de code des symboles du bloc (literals/lengths et distances).
+### Decoding the Temporary Mini-Table
 
-#### Rappel du principe du Huffman
+The first real step is to **decode the temporary Huffman table**, which we’ll use to read the true code lengths of the block’s symbols.
 
-On a vu que Huffman consiste à attribuer des **codes binaires courts aux symboles fréquents** et des **codes plus longs aux symboles rares**, tout en garantissant que **chaque code est unique et préfix-free** (aucun code n’est préfixe d’un autre).
+We start by reading `HCLEN + 4` code lengths. Each of these lengths is encoded over **3 bits**, so their values range from 0 to 7.
 
-Prenons un exemple simplifié :
+These values are **not** stored in direct index order from 0 to 18. They must be placed into a 19-entry array following a **specific order defined by the DEFLATE spec**:
 
-Supposons que nos symboles soient `A`, `B`, `C`, `D` et que leurs longueurs de code soient :
+```
+[16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14...
+```
+
+In other words, the **first** code length we read goes in slot **16**, the second in slot **17**, the third in slot **18**, the fourth in slot **0**, and so on. The **19 - (HCLEN + 4)** remaining values are filled with zeros.
+
+---
+
+We now have an array of 19 integers between 0 and 7. Each one represents the **Huffman code length** associated with its index. From this array, we can generate a **temporary Huffman table**, which will allow us to read the code lengths of the symbols in the block (literals/lengths and distances).
+
+#### Reminder: Huffman coding principle
+
+We’ve seen that Huffman coding assigns **short binary codes to frequent symbols** and **longer codes to rare ones**, while ensuring that **each code is unique and prefix-free** (no code is the prefix of another).
+
+Let’s take a simplified example:
+
+Suppose our symbols are `A`, `B`, `C`, and `D`, and their code lengths are:
+
 ```
 A: 2
 B: 3
@@ -184,7 +188,8 @@ C: 3
 D: 2
 ```
 
-Ça signifie que `A` et `D` sont plus fréquents que `B` et `C`. On peut leur attribuer les codes suivants :
+This means `A` and `D` are more frequent than `B` and `C`. We can assign them the following codes:
+
 ```
 A: 00
 B: 100
@@ -192,133 +197,136 @@ C: 101
 D: 01
 ```
 
-Ces codes sont valides : aucun n’est ambigu, aucun n’est préfixe d’un autre.
+These codes are valid: no ambiguity, and no code is a prefix of another.
 
-Imaginons maintenant une chaîne compressée : `01101000110001`
+Now imagine a compressed bitstream: `01101000110001`
 
-Décodons-la, bit par bit :
+Let’s decode it bit by bit:
 
-* On lit `01` → correspond à `D`
-* On lit `101` → correspond à `C`
-* On lit `00` → correspond à `A`
-* On lit `01` → correspond à `D`
-* On lit `100` → correspond à `B`
-* On lit `01` → encore un `D`
+* Read `01` → corresponds to `D`
+* Read `101` → corresponds to `C`
+* Read `00` → corresponds to `A`
+* Read `01` → corresponds to `D`
+* Read `100` → corresponds to `B`
+* Read `01` → another `D`
 
-Ce qui donne la chaîne décompressée : **D C A D B D**
-
----
-
-#### Retour au format DEFLATE
-
-Dans notre cas, les symboles ne sont pas `A`, `B`, `C`, `D`, mais des **entiers de 0 à 18**. Chaque code Huffman lu dans le bitstream correspondra à un **index dans notre tableau de longueurs**. Ce tableau, à son tour, nous permettra de lire les longueurs des vrais symboles (literals/lengths et distances) du bloc.
-
-
-### Décoder les deux tables `hlit` et `hdist`
-
-Maintenant qu'on a construit notre **mini-table Huffman temporaire** (à partir de `HCLEN`), on va s’en servir pour lire les **longueurs de code** des deux vraies tables Huffman :
-
-* La table des **literals/lengths** (`HLIT` longueurs à lire)
-* La table des **distances** (`HDIST` longueurs à lire)
-
-#### Attention : cette fois, ce ne sont **pas** des longueurs codées en 3 bits comme pour `HCLEN`
-
-Ici, on va **décoder des codes Huffman** à partir de notre **mini-table** (celle des 19 symboles indexés de 0 à 18). Chaque code décodé nous donne **un symbole**, qui a **une signification précise** :
+Which gives the decompressed string: **D C A D B D**
 
 ---
 
-#### Rappel des significations des symboles (index de 0 à 18) :
+#### Back to the DEFLATE format
 
-* **0 à 15** : représente directement une **longueur de code** (en bits) pour un symbole.
-  Par exemple, si on lit un code Huffman qui correspond à l’index `5`, alors la prochaine valeur (littéral ou distance) aura une longueur de **5 bits**.
-
-* **16** : répéter la **dernière longueur lue**
-
-  * Lire **2 bits supplémentaires**
-  * Ajouter 3 → répéter la dernière longueur **entre 3 et 6 fois**
-
-* **17** : insérer des zéros
-
-  * Lire **3 bits supplémentaires**
-  * Ajouter 3 → insérer **entre 3 et 10** longueurs de **0**
-
-* **18** : insérer encore plus de zéros
-
-  * Lire **7 bits supplémentaires**
-  * Ajouter 11 → insérer **entre 11 et 138** longueurs de **0**
+In our case, the symbols are not `A`, `B`, `C`, `D`, but **integers from 0 to 18**. Each Huffman code read from the bitstream will correspond to an **index in our length array**. That array, in turn, allows us to read the code lengths for the actual block symbols (literals/lengths and distances).
 
 ---
 
-#### Concrètement
+### Decoding the two tables `hlit` and `hdist`
 
-On lit les codes un à un depuis le flux, en utilisant la **mini-table Huffman temporaire**. À chaque code lu :
+Now that we’ve built our **temporary mini Huffman table** (from `HCLEN`), we’re going to use it to read the **code lengths** of the two actual Huffman tables:
 
-* Si c’est un index de 0 à 15 → on l’enregistre comme une longueur directe
-* Si c’est 16 → on répète la **dernière** longueur connue
-* Si c’est 17 ou 18 → on insère des zéros
+* The table for **literals/lengths** (`HLIT` code lengths to read)
+* The table for **distances** (`HDIST` code lengths to read)
 
-On continue **jusqu’à avoir lu `HLIT + HDIST` longueurs**.
+#### Important: this time, the code lengths are **not** encoded in 3 bits like for `HCLEN`
 
-> ⚠️ Si le tout premier symbole est un 16, c’est une erreur : il n’y a pas de "dernière longueur" à répéter.
-
----
-
-### Construction des deux vraies tables Huffman
-
-Une fois le tableau de `HLIT + HDIST` longueurs reconstruit, on le coupe en deux parties :
-
-* Les **`HLIT` premières valeurs** servent à construire la table Huffman des **literals/lengths**
-* Les **`HDIST` suivantes** servent à construire la table Huffman des **distances**
-
-On verra en pratique à quoi servent chaque tables.
-Dans les deux cas, on applique exactement le même algorithme qu’avant :
-
-> Pour chaque symbole (index), on prend sa **longueur de code**, et on lui attribue un **code Huffman unique** selon les règles habituelles (codes plus courts aux longueurs les plus fréquentes, codage canonique).
+Here, we will **decode Huffman codes** using our **mini-table** (the one for symbols indexed from 0 to 18). Each decoded code gives us a **symbol**, with a **specific meaning**:
 
 ---
 
-À la fin de cette étape, on a :
+#### Reminder: meanings of symbols (indexes from 0 to 18):
 
-* Une table Huffman pour décoder les **literals/lengths**
-* Une autre pour décoder les **distances**
+* **0 to 15**: directly represent a **code length** (in bits) for a symbol.
+  For example, if we read a Huffman code corresponding to index `5`, then the next literal or distance value has a **5-bit code length**.
 
-Ce sont ces deux tables qui seront ensuite utilisées pour **décoder les données compressées du bloc**, bit par bit.
+* **16**: repeat the **last length read**
 
+  * Read **2 extra bits**
+  * Add 3 → repeat the last length **3 to 6 times**
 
+* **17**: insert zeros
 
-### Décoder les données compressées et produire les octets décompressés
+  * Read **3 extra bits**
+  * Add 3 → insert **3 to 10** lengths of **0**
 
-C’est maintenant qu’on utilise nos **deux grandes tables Huffman** (`hlit` pour literals/lengths et `hdist` pour distances) pour **lire et reconstituer les données originales**.
-> Autrement dit, comment faire de cette chié de bits une image.
+* **18**: insert even more zeros
 
----
-
-#### Lecture principale : symboles de la table `hlit`
-
-On lit les bits du flux compressé et on les décode **à l’aide de la table Huffman `hlit`**.
-
-Trois cas possibles selon le symbole obtenu :
+  * Read **7 extra bits**
+  * Add 11 → insert **11 to 138** lengths of **0**
 
 ---
 
-* **0 à 255** : Octet littéral
+#### Practically speaking
 
-  * On l’écrit tel quel dans le **buffer de sortie**.
+We read the codes one by one from the bitstream, using the **temporary Huffman table**. For each code read:
 
-* **256** : Marqueur spécial : **fin du bloc compressé**
+* If it’s an index from 0 to 15 → store it as a direct length
+* If it’s 16 → repeat the **last known** length
+* If it’s 17 or 18 → insert zeros
 
-  * On arrête le traitement.
+We continue **until we’ve read `HLIT + HDIST` lengths**.
 
-* **257 à 285** : Ce n’est pas un octet littéral, mais un **code de longueur**
+> ⚠️ If the very first symbol is 16, it’s an error: there’s no “previous length” to repeat.
 
-  * Il faut alors effectuer une **copie** (ou "back-reference") dans les données déjà décompressées.
+---
 
+### Building the two actual Huffman tables
 
-#### Déterminer la **longueur à copier**
+Once the `HLIT + HDIST` lengths array is reconstructed, we split it into two parts:
 
-Chaque valeur de `257` à `285` correspond à une **longueur de répétition**, avec éventuellement des **bits supplémentaires à lire**.
+* The **first `HLIT` values** are used to build the **literals/lengths Huffman table**
+* The **next `HDIST` values** are used to build the **distances Huffman table**
 
-Voici les deux tables standard définies dans le RFC :
+We’ll see later what each table is used for.
+In both cases, we apply the same algorithm as before:
+
+> For each symbol (index), we take its **code length**, and assign it a **unique Huffman code** following the usual rules (shorter codes to more frequent lengths, canonical coding).
+
+---
+
+At the end of this step, we have:
+
+* One Huffman table to decode **literals/lengths**
+* Another to decode **distances**
+
+These are the two tables we’ll use to **decode the compressed data of the block**, bit by bit.
+
+---
+
+### Decode the compressed data and produce the decompressed bytes
+
+Now we use our **two main Huffman tables** (`hlit` for literals/lengths and `hdist` for distances) to **read and reconstruct the original data**.
+
+> In other words, how to turn this mess of bits into an image.
+
+---
+
+#### Main decoding: symbols from the `hlit` table
+
+We read bits from the compressed stream and decode them **using the `hlit` Huffman table**.
+
+Three possible outcomes depending on the decoded symbol:
+
+---
+
+* **0 to 255**: Literal byte
+
+  * Write it as-is into the **output buffer**
+
+* **256**: Special marker: **end of compressed block**
+
+  * Stop processing
+
+* **257 to 285**: Not a literal, but a **length code**
+
+  * We then perform a **copy** (a "back-reference") into the already decompressed data
+
+---
+
+#### Determine the **length to copy**
+
+Each value from `257` to `285` corresponds to a **repeat length**, possibly requiring **extra bits to read**.
+
+Here are the two standard tables from the RFC:
 
 ```c
 int length_base[29] = {
@@ -336,22 +344,22 @@ int length_extra_bits[29] = {
 };
 ```
 
-> Pour un symbole `X` entre 257 et 285 :
+> For a symbol `X` between 257 and 285:
 
-* L’**index dans les tableaux** est `X - 257`
-* La **longueur de base** est `length_base[X - 257]`
-* Le **nombre de bits supplémentaires** à lire est `length_extra_bits[X - 257]`
-* Si des bits supplémentaires sont requis, on les lit et on les ajoute à la base.
+* The **index in the tables** is `X - 257`
+* The **base length** is `length_base[X - 257]`
+* The **number of extra bits** to read is `length_extra_bits[X - 257]`
+* If extra bits are needed, read them and add to the base
 
-Résultat : on obtient une **longueur totale** à copier.
+Result: we get a **total length** to copy.
 
 ---
 
-#### Déterminer la **distance de copie**
+#### Determine the **copy distance**
 
-Juste après la lecture de la longueur, on doit lire **un code dans la table `hdist`**, qui donne une **distance à rebours** (combien d’octets en arrière on va copier).
+Right after reading the length, we must read **a code from the `hdist` table**, which gives a **backward distance** (how far back in the output to copy from).
 
-On utilise ici aussi deux tableaux standards :
+Again, two standard tables are used:
 
 ```c
 int dist_base[30] = {
@@ -369,80 +377,84 @@ int dist_extra_bits[30] = {
 };
 ```
 
-> On lit un **code de distance** via la table `hdist`.
+> We read a **distance code** using the `hdist` table:
 
-* On trouve son index `D`
-* La **distance de base** est `dist_base[D]`
-* Le **nombre de bits supplémentaires** est `dist_extra_bits[D]`
-* On lit les bits supplémentaires (si besoin) et on les ajoute à la base
+* We find its index `D`
+* The **base distance** is `dist_base[D]`
+* The **number of extra bits** is `dist_extra_bits[D]`
+* We read the extra bits (if needed) and add them to the base
 
-Résultat : on obtient une **distance de retour** (back-reference)
-
----
-
-#### Effectuer la **copie dans le buffer de sortie**
-
-On a maintenant :
-
-* Une **longueur L**
-* Une **distance D**
-
-Cela signifie :
-**"Copier L octets à partir de D octets en arrière dans le buffer de sortie, à la position actuelle."**
-
-⚠️ La copie peut **déborder sur elle-même** (ex. : copier "ABABAB..." à partir de "AB") — c’est voulu et géré naturellement par une copie octet par octet.
+Result: we get a **back-reference distance**
 
 ---
 
-#### On recommence jusqu’à lire un `256`, qui marque la fin du bloc.
+#### Perform the **copy into the output buffer**
 
-Et voilà, à la fin de cette boucle, on a dans notre buffer une **suite d’octets décompressés**, propre, claire et fidèle à l’original.
+We now have:
 
+* A **length L**
+* A **distance D**
 
-## Filtrage
+This means:
+**"Copy L bytes starting D bytes back from the current position in the output buffer."**
 
-Une fois qu'on a notre suite d'octets décodés, on a presque fini mais il reste une étape indispensable. Chaque ligne de pixel se voit "filtrée" avec un algorithme parmis une liste définie : sub, up, average et peath.
+⚠️ The copy can **overlap itself** (e.g., copying "ABABAB..." from "AB") — this is intentional and naturally handled by copying byte by byte.
 
-Chaque **ligne** (ou *scanline*) fait :
+---
+
+#### We repeat until we read a `256`, which marks the end of the block.
+
+And that’s it — at the end of this loop, we have in our buffer a **decompressed byte sequence**, clean, clear, and true to the original.
+
+## Filtering
+
+Once we have our stream of decoded bytes, we’re almost done—but there’s one crucial step left.
+Each **scanline** (row of pixels) is "filtered" using an algorithm chosen from a predefined list: **Sub**, **Up**, **Average**, and **Paeth**.
+
+Each line is encoded as:
+
 ```
-1 octet (type de filtre) + (largeur de l'image × bytes per pixel)
+1 byte (filter type) + (image width × bytes per pixel)
 ```
 
-Donc, pour chaque ligne :
+So, for each line:
 
-* Le **premier octet** indique **le filtre appliqué** (valeur entre 0 et 4)
-* Les octets suivants sont les **valeurs filtrées** des pixels, **sur la ligne complète**
+* The **first byte** indicates the **filter type** (a value from 0 to 4)
+* The remaining bytes are the **filtered pixel values** for that row
 
-Avant de commencer à défiltrer, il y a une question à laquelle il faut répondre. A quoi ça sert ??? La réponse est en fait assez simple, les filtres permettent d'augmenter la répétition de codes dans l'image, et donc au moment de la compression permettre de plus compresser les donnés.
+Before we start unfiltering, one question: **why do this at all?**
+The answer is fairly simple: filters increase the repetition of values, which helps the compression algorithm perform better.
 
 ---
 
-### Objectif : appliquer l’inverse du filtre
+### Goal: Apply the **inverse** of the filter
 
-On traite donc chaque ligne **séparément**, en utilisant :
+Each line is processed **individually**, using:
 
-* La ligne précédente (si elle existe)
-* Le nombre de **bytes per pixel** (`bpp`) – dépend du format de pixel (par exemple, RGB = 3, RGBA = 4)
+* The previous line (if any)
+* The number of **bytes per pixel** (`bpp`) – depends on the pixel format (e.g. RGB = 3, RGBA = 4)
 
-### Filtre 0 — **None** : Pas de filtre
+---
+
+### Filter 0 — **None**: No filter
 
 ```c
 pixel = byte
 ```
 
-Rien à faire. Les octets sont directement les valeurs réelles des pixels.
+Nothing to do. The bytes are the actual pixel values.
 
 ---
 
-### Filtre 1 — **Sub** : Différence avec le pixel précédent (sur la même ligne)
+### Filter 1 — **Sub**: Difference with the previous pixel (on the same line)
 
 ```c
 pixel[i] = filtered[i] + pixel[i - bpp]
 ```
 
-Si on est au début de la ligne (`i < bpp`), on utilise 0 comme valeur précédente.
+If we’re at the beginning of the line (`i < bpp`), use 0 as the previous value.
 
-Exemple :
+Example:
 
 ```text
 filtered =  [12, 1, 2, 3, 2, 1]
@@ -452,43 +464,43 @@ real     = [12, 1, 2]  +  [12+3, 1+2, 2+1]  =>  [12, 1, 2, 15, 3, 3]
 
 ---
 
-### Filtre 2 — **Up** : Différence avec le pixel au même endroit sur la ligne précédente
+### Filter 2 — **Up**: Difference with the pixel at the same position in the previous line
 
 ```c
 pixel[i] = filtered[i] + prev_line[i]
 ```
 
-Si c’est la première ligne, `prev_line` est considérée comme remplie de 0.
+If it’s the first line, `prev_line` is considered all zeroes.
 
 ---
 
-### Filtre 3 — **Average** : Moyenne entre le pixel à gauche et celui au-dessus
+### Filter 3 — **Average**: Average of the pixel to the left and the one above
 
 ```c
-left  = pixel[i - bpp]     (ou 0 si i < bpp)
-above = prev_line[i]       (ou 0 si première ligne)
+left  = pixel[i - bpp]     (or 0 if i < bpp)
+above = prev_line[i]       (or 0 if first line)
 
 pixel[i] = filtered[i] + floor((left + above) / 2)
 ```
 
-⚠️ La moyenne est **tronquée** vers le bas (`floor`), pas arrondie.
+⚠️ The average is **floored**, not rounded.
 
 ---
 
-### Filtre 4 — **Paeth** : Prédiction avec le filtre de Paeth
+### Filter 4 — **Paeth**: Paeth predictor using three neighbors
 
-Le plus complexe.
+The most complex one.
 
 ```c
-left  = pixel[i - bpp]     (ou 0 si i < bpp)
-above = prev_line[i]       (ou 0 si première ligne)
-upper_left = prev_line[i - bpp] (ou 0 si i < bpp ou première ligne)
+left  = pixel[i - bpp]          (or 0 if i < bpp)
+above = prev_line[i]            (or 0 if first line)
+upper_left = prev_line[i - bpp] (or 0 if i < bpp or first line)
 
 predictor = paeth(left, above, upper_left)
 pixel[i] = filtered[i] + predictor
 ```
 
-La fonction **Paeth** :
+The **Paeth** function:
 
 ```c
 int paeth(int a, int b, int c) {
@@ -503,28 +515,31 @@ int paeth(int a, int b, int c) {
 }
 ```
 
-Ce filtre tente de prédire le pixel actuel à partir des **trois voisins** :
+This filter tries to predict the current pixel based on its **three neighbors**:
 
-* Gauche (`a`)
-* Haut (`b`)
-* Diagonale haut-gauche (`c`)
+* Left (`a`)
+* Above (`b`)
+* Upper-left (`c`)
 
-Il choisit celui dont la **différence avec la prédiction théorique** est la plus faible.
+It picks the one whose value is **closest to the theoretical prediction**.
 
 ---
 
-### Résumé rapide
+### Quick Summary
 
-| Filtre  | Id | Description                          | Formule principale                            |
-| ------- | -- | ------------------------------------ | --------------------------------------------- |
-| None    | 0  | Pas de filtre                        | `Px = Fx`                                     |
-| Sub     | 1  | Différence avec gauche               | `Px = Fx + Px_left`                           |
-| Up      | 2  | Différence avec haut                 | `Px = Fx + Px_above`                          |
-| Average | 3  | Moyenne de gauche et haut            | `Px = Fx + floor((Px_left + Px_above) / 2)`   |
-| Paeth   | 4  | Prédiction Paeth (left, above, diag) | `Px = Fx + Paeth(Px_left, Px_above, Px_diag)` |
+| Filter  | Id | Description                       | Main Formula                                  |
+| ------- | -- | --------------------------------- | --------------------------------------------- |
+| None    | 0  | No filter                         | `Px = Fx`                                     |
+| Sub     | 1  | Difference with left              | `Px = Fx + Px_left`                           |
+| Up      | 2  | Difference with above             | `Px = Fx + Px_above`                          |
+| Average | 3  | Mean of left and above            | `Px = Fx + floor((Px_left + Px_above) / 2)`   |
+| Paeth   | 4  | Paeth prediction from 3 neighbors | `Px = Fx + Paeth(Px_left, Px_above, Px_diag)` |
+
+---
 
 ## Conclusion
 
-En voila, nous y sommes. On a décompressé une image png.
-Bien que je n'ai pas pris en compte certaines parties (les palettes de couleurs par exemple), cela permet tout de meme de parser la majorité des PNG.
-J'ai eu du mal à comprendre personnelement comment tout cela fonctionnait au départ, et j'espère que tout cela pourra aider d'autres personnes à comprendre.
+And there we are—we’ve decompressed a PNG image.
+I didn’t cover some parts (like color palettes), but this should still allow you to parse **most** PNG files.
+
+I personally found this process very confusing at first, and I hope this explanation helps others understand how it all fits together.
