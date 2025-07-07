@@ -75,27 +75,6 @@ C’est cette décompression qui arrive dans la partie suivante… et c’est l�
 
 ### Décompression
 
-La compression que j'ai gérée et la compression DEFLATE qui est normalement toujours utilisée pour les PNG.
-Cette compression mélange le codage LZ77 (détecte et supprime les séquences d'octets répétitives, en les remplaçant par des références aux occurrences précédentes) avec un codage de Huffman (applique une méthode de compression entropique en attribuant des mots de code plus courts aux caractères les plus fréquents).
-
-On se retrouve donc avec un imense bitstream compressé. Ce bitstream va contenir plusieurs blocks consécutifs, chacuns compressés avec une table unique.
-Il est important aussi de comprendre que je parle ici de bitstream car dans une compression deflate, on ne lit pas octet par octet mais bit par bit. La compression avec huffman se détache d'une taille de symbole fixe.
-
-Avant de commencer à décoder, il est bon de comprendre le principe de l'algorithme d'huffman. L'idée est d'avoir des symboles a tailles variables selon leur fréquence. Par exemple on encodera sur 2 bits les 2 characteres les plus fréquents, et au contraire sur par exemple 15 bits un charactere moins fréquent. Chacun de ces symboles doivent être unique d'une manière a ce que en lisant bit par bit, on ne puisse pas confondre 2 symboles. Un exemple concret sera donné lorsqu'on verra une table en pratique.
-
-
-
-
-
-
-
-
-Ta section est globalement bien orientée, tu poses les bonnes bases. Mais ton explication a plusieurs imprécisions, parfois un flou technique, et des fautes qui nuisent à la clarté. Voici une **version corrigée, restructurée et renforcée**, sans casser ton ton ni ton style :
-
----
-
-### Décompression
-
 Le format PNG utilise l'algorithme de compression **DEFLATE**.
 
 Cette méthode combine deux idées majeures :
