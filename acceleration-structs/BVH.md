@@ -2,8 +2,6 @@
 
 The **Bounding Volume Hierarchy** is an acceleration structure used to speed up ray tracing. Instead of testing each ray against every object in the scene, we organize primitives into a tree of bounding volumes. This drastically reduces the number of ray-primitive intersection tests.
 
----
-
 ## What is a BVH?
 
 A **BVH** is a binary tree where:
@@ -11,11 +9,9 @@ A **BVH** is a binary tree where:
 * Each **leaf node** contains one or more primitives (e.g. triangles, spheres).
 * Each **internal node** contains an AABB (Axis-Aligned Bounding Box) that encloses the bounding boxes of its children.
 
-[BVH illustration](https://imgur.com/zUdjYgb.png)
+![BVH illustration](https://imgur.com/zUdjYgb.png)
 
 When a ray is traced, it first tests intersections with the root's bounding box. If it intersects, we recurse into the children. If not, we discard that entire subtree. This early rejection is the core benefit of the BVH.
-
----
 
 ## BVH Construction
 
@@ -36,8 +32,6 @@ This produces a balanced tree if the primitives are uniformly distributed, and h
 
 * **Surface Area Heuristic (SAH)**: More expensive but yields better trees. Evaluates the cost of all possible splits.
 
----
-
 ## Iterative BVH Construction
 
 While recursive construction is natural, an **iterative version** is useful when recursion depth is limited or when multithreading (or if you want to put it on the gpu 👀).
@@ -49,8 +43,6 @@ To implement BVH construction iteratively:
 * Each task contains: the range of primitives, depth, and possibly a precomputed bounding box.
 
 This allows better control over memory usage and easier parallelization.
-
----
 
 ## Traversal (Ray → BVH)
 
@@ -76,8 +68,6 @@ Use an explicit **stack** to manage the node traversal order. Push the two child
 * Otherwise, push its children.
 
 This version avoids call stack overflow and is better suited for GPU ray tracing or constrained environments.
-
----
 
 ## Performance Considerations
 
