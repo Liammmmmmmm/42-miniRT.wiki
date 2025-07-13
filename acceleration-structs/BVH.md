@@ -1,4 +1,4 @@
-# 🌳 Bounding Volume Hierarchy (BVH)
+# Bounding Volume Hierarchy (BVH)
 
 The **Bounding Volume Hierarchy** is an acceleration structure used to speed up ray tracing. Instead of testing each ray against every object in the scene, we organize primitives into a tree of bounding volumes. This drastically reduces the number of ray-primitive intersection tests.
 
@@ -85,17 +85,3 @@ This version avoids call stack overflow and is better suited for GPU ray tracing
 * **Split criteria** impact both build time and runtime speed.
 * **Leaf size** (number of primitives per leaf) is a trade-off between tree depth and intersection cost.
 * **Rebuilding** the BVH dynamically (for animations or scene edits) can be expensive. We could implement something to only change the boxes of the edited parts.
-
----
-
-## ✅ Summary
-
-| Concept         | Purpose                                       |
-| --------------- | --------------------------------------------- |
-| Bounding Box    | Early rejection of ray-primitive tests        |
-| Recursive Build | Clean and readable, but harder to parallelize |
-| Iterative Build | Easier to manage, scalable                    |
-| Traversal       | Recursively or with a stack for control       |
-| Optimization    | Choice of splitting strategy & leaf size      |
-
-> *📸 Suggested image:* Overview diagram summarizing the full traversal and bounding volume logic from ray to primitive.
