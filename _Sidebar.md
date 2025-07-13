@@ -27,10 +27,10 @@
 ## Lighting and Caustics
 - [Lights](Lights)
 - [Caustics and Photon Mapping](Caustics)
-  - KD-Tree Implementation
 
 ## Acceleration Structures
 - [Bounding Volume Hierarchy (BVH)](BVH)
+- [KD Tree](KD-Tree)
 
 ## UI and Tools
 - [UI Architecture](UI-Components)
