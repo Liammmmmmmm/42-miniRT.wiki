@@ -89,3 +89,13 @@ Even if UI component logic might seem trivial (checking coordinates, drawing a r
 * and above all, more robust as the interface grows in complexity.
 
 Whether it’s for an editor menu, a 3D engine UI, or an in-game interface, a well-structured component system is essential to avoid falling into unmanageable spaghetti code.
+
+## Final Thought
+
+If I had to start everything over from scratch, there's one major feature I would add: a **hierarchical system for components**.
+
+Right now, I often end up with deeply nested `if` statements in both the event handling and rendering logic — for example, checking whether the current tab is "material" or "object", or whether the selected object is a sphere, cylinder, cone, etc. Depending on these conditions, I need to show different UI elements and handle different events.
+
+A flexible, tree-like structure for components would have been a much better approach. Each component could contain children, and the rendering or event logic would naturally follow the component hierarchy. But implementing something like that has to be done from the very beginning — once the architecture is in place, retrofitting it is messy and not worth the overhead.
+
+In short: even for a small custom UI, **thinking in terms of hierarchy and modularity from the start pays off** in the long run.
