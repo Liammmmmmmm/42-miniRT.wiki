@@ -21,7 +21,7 @@ Disables the image preview and replaces it with a minimal UI displaying useful i
 
 #### `--animate=""`
 
-Defines an animation for the scene and generates all frames accordingly. (more informations in the next page)
+Defines an animation for the scene and generates all frames accordingly. [Animation System](Animation-System)(more informations in the next page)
 
 #### `--standard-galactic-alphabet`
 
