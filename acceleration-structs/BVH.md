@@ -57,7 +57,7 @@ Ray traversal is usually done **recursively** or **iteratively with a stack**.
    * If it's an internal node, recurse into both children (near child first for early termination).
 3. Return the closest hit (if any).
 
-IDÉALEMENT UNE ILLUSTRATION D'INTERSECTION AVEC LE BVH
+TODO: IDÉALEMENT UNE ILLUSTRATION D'INTERSECTION AVEC LE BVH
 
 ### Iterative Traversal
 
