@@ -543,3 +543,5 @@ And there we are—we’ve decompressed a PNG image.
 I didn’t cover some parts (like color palettes), but this should still allow you to parse **most** PNG files.
 
 I personally found this process very confusing at first, and I hope this explanation helps others understand how it all fits together.
+
+If you have any question on that, you can contact us (email, or slack if you are a 42 student) and we will answer you as we can :)
