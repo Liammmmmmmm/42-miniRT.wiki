@@ -1,1 +1,1 @@
-Explication du passage d'un fichier BMP en buffer image 
+Explication du passage d'un fichier BMP en buffer image MAAAAATHISSS !
