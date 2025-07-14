@@ -24,9 +24,10 @@
   - [PNG Parsing](PNG-Parsing)
   - [HDR Parsing](HDR-Parsing)
 
-## Lighting and Caustics
+## Lighting, Caustics & Ambiant
 - [Lights](Lights)
 - [Caustics and Photon Mapping](Caustics)
+- [Ambiant](Skybox)
 
 ## Acceleration Structures
 - [Bounding Volume Hierarchy (BVH)](BVH)
