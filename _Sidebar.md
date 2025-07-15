@@ -41,7 +41,8 @@
   - Color Picker
 - [Text Rendering (TTF)](TTF-Rendering)
 
-## Post-Processing
+## Post-Processing & debug layers
 - [Upscaling Techniques](Post-Processing)
   - Bilinear
   - Bicubic
+- [Debug](Debug)

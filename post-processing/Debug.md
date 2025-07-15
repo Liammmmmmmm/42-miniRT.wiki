@@ -1,0 +1,1 @@
+Parler des rendu de debug : normal mode + profondeur bvh (qui sera implémenté un jour)
