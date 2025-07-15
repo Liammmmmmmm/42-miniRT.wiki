@@ -81,26 +81,12 @@ vn 0.0 0.0 1.0
 f 1/1/1 2/2/1 4/4/1 3/3/1
 ```
 
-other type
+### other type (ignored by our parsing)
 
-- p : Définit une série de points dans l'espace.
-- l : Définit une ligne en connectant une série de sommets.
-- vp : Sommet dans l'espace des paramètres, utilisé pour définir ces courbes et surfaces.
-- ...
-
-exemple
-
-un cube
-
-- 1 les vertex
-
-- 2 les normal
-
-- 3 les uv [Texture System](Textures)
-
-- 4 les face
-
----
+**p** - Defines a series of points in space.
+**l** - Defines a line by connecting a series of vertices.
+**vp** - Vertex in parameter space, used to define these curves and surfaces.
+...
 
 #### Obj parser
 
