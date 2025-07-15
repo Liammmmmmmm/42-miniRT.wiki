@@ -174,3 +174,5 @@ Here’s what happens in detail:
 ## Conclusion
 
 This process makes environment lighting **feasible** in a path tracer. Without importance sampling, only a small fraction of random rays would hit bright parts of the skybox, causing massive noise and slow convergence. With importance sampling + MIS, we get cleaner images faster, with sharper shadows and more realistic global illumination.
+
+One last thing, Importance Sampling have been a really hard to understand concept, and we just did enough to have somethings working, but there is probably multiple issues with our implementation. By the way, we have not planned any importance sampling for the emissives lights because influencing a ray cause of a light in the 3d space seem impossible for us.

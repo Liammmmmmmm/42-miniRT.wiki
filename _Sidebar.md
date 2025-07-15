@@ -27,7 +27,7 @@
 ## Lighting, Caustics & Ambiant
 - [Lights](Lights)
 - [Caustics and Photon Mapping](Caustics)
-- [Ambiant](Skybox)
+- [Ambiant](Skybox (and MIS))
 
 ## Acceleration Structures
 - [Bounding Volume Hierarchy (BVH)](BVH)
