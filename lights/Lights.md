@@ -18,8 +18,7 @@ A **Point Light** is defined by a 3D position, a color, and an intensity. To det
 
 With this naive approach, we get **hard shadows**—sharply defined shadow edges—because only a single shadow ray is cast. This produces a binary result: either fully lit or fully shadowed, with no gradual transition.
 
-*IMAGE: HARD SHADOWS EXAMPLE*
-
+![Hard shadows](https://imgur.com/jFHysdZ.png)
 > Hard-edged shadows caused by casting a single ray.
 
 ### Soft Shadows via Light Radius
@@ -33,8 +32,7 @@ Instead of casting one ray directly to the light center, we cast multiple rays (
 
 The final shadow intensity is then scaled by the ratio of unoccluded rays. This technique produces **soft shadows**, where shadow edges appear more natural and blurred.
 
-*IMAGE: SOFT SHADOWS EXAMPLE*
-
+![Soft shadows](https://imgur.com/debPSmO.png)
 > Soft-edged shadows resulting from sampling multiple directions.
 
 ## Directional Lights
