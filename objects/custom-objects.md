@@ -89,7 +89,7 @@ f 1/1/1 2/2/1 4/4/1 3/3/1
 ...<br>
 
 # How Our .obj Parser Works
-Our parser processes .obj files in a three-stage pipeline. This approach is designed for efficiency, transforming raw file data into a scene-ready, optimized 3D object.
+Our parser processes .obj files in a three-stage pipeline. This approach is designed for efficiency, transforming raw file data into a scene-ready optimized 3D object.
 
 ### Stage 1: Reading and Staging Raw Data
 This initial stage focuses on reading the `.obj` file and organizing its contents into temporary, raw data lists.
