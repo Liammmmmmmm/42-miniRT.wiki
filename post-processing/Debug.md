@@ -12,23 +12,21 @@ This mode is useful to:
 * Detect issues with smooth shading or geometry interpolation
 * Spot artifacts in the intersection logic (bad normal = bad color)
 
-*IMAGE D'ILLUSTRATION*
+![Normal mode](https://imgur.com/NMXlTRJ.png)
 
-## Coming Soon: BVH Depth Debug
+## BVH Depth Debug
 
-Another planned debug mode is **BVH depth visualization**. The idea is to display how deep in the BVH hierarchy each hit is:
+Another debug mode is **BVH depth visualization**. The idea is to display how deep in the BVH hierarchy each hit is:
 
-* **Shallow hits** (close to root) will appear with one color
-* **Deep hits** (many traversal steps) will fade towards another
+* **Shallow hits** (close to root) will appear with blue on the color spectral
+* **Deep hits** (many traversal steps) will fade towards the red
 
 This will help:
 
 * Identify problematic geometry that causes deep or inefficient traversals
 * Visualize how well the BVH structure adapts to the scene
 
-We might map the depth to grayscale (black = root-level, white = max-depth), or use a heatmap-style gradient.
-
-*IMAGE D'ILLUSTRATION*
+![BVH Depth](https://imgur.com/pQczcTr.png)
 
 ## Why Use Debug Modes?
 
