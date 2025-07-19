@@ -92,7 +92,7 @@ f 1/1/1 2/2/1 4/4/1 3/3/1
 Our parser processes .obj files in a three-stage pipeline. This approach is designed for efficiency, transforming raw file data into a scene-ready optimized 3D object.
 
 ### Stage 1: Reading and Staging Raw Data
-This initial stage focuses on reading the `.obj` file and organizing its contents into temporary, raw data lists.
+This initial stage focuses on reading the `.obj` file and organizing its contents into temporary raw data lists.
 
 **File Reading:** The process starts in `parse_obj()`, which calls `read_file_to_temp_data()` to read the file line by line.
 
@@ -129,6 +129,6 @@ The final stage, handled by `flatten_mesh_to_object()`, transforms the generic `
 <br>     1. **Scale:** Multiplies the vertex by the object's `scale` vector.
 <br>     2. **Rotation:** Rotates the vertex based on the `orientation` vector.
 <br>     3. **Position:** Translates the vertex to its final world `position`.
-* **Bounding Box:** Finally, `compute_custom_obj()` calculates the object's axis-aligned bounding box (AABB) for rendering and physics optimizations.
+* **Bounding Box:** Finally, `compute_custom_obj()` calculates the object's axis-aligned bounding box (AABB) for rendering optimizations ([BVH](BVH)).
 
 **Outcome:** A fully prepared `t_custom_object`, with all its triangles correctly defined and positioned in world space, ready to be integrated into the scene.
