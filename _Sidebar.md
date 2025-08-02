@@ -33,6 +33,10 @@
 - [Bounding Volume Hierarchy (BVH)](BVH)
 - [KD Tree](KD-Tree)
 
+## Acceleration (but not structures)
+- [Compute shader for GPU computation](GPU)
+- [Distributed computing](Distributed-computing)
+
 ## UI and Tools
 - [UI Architecture](UI-Components)
   - Buttons
