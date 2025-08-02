@@ -1,3 +1,5 @@
+[English version of the page here](GPU)
+
 # Path Tracing sur GPU avec Compute Shaders (GLSL)
 
 ## Objectif de base : Conquête du GPU
@@ -10,7 +12,7 @@ Nous avons déclenché une guerre.
 
 ---
 
-Dès nos premiers pas, le GPU nous a fait comprendre que rien ne serait donné gratuitement. À la moindre faute d'inattention, un simple bug logique se traduisait par une **invasion de pixels corrompus**, un **bruit visuel aléatoire** dévorant tout l’écran comme un démon affamé. Exit les `printf`, exit le `debugger` : ici, pour comprendre ce qui se passe, il faut **afficher des floats en les encodant en couleur**. Oui, littéralement du `vec3(color.x / max_value)` à l’œil nu, ou a grand coup de `vec3(telle.valeur.precise == 42.42)`.
+Dès nos premiers pas, le GPU nous a fait comprendre que rien ne serait donné gratuitement. À la moindre faute d'inattention, un simple bug logique se traduisait par une **invasion de pixels corrompus**, un **bruit visuel aléatoire** dévorant tout l’écran comme un démon affamé. Oubliez les `printf`, oubliez le `debugger` : ici, pour comprendre ce qui se passe, il faut **afficher des floats en les encodant en couleur**. Oui, littéralement du `vec3(color.x / max_value)` à l’œil nu, ou a grand coup de `vec3(telle.valeur.precise == 42.42)`.
 
 Chaque erreur était une énigme. Chaque bug, un boss à vaincre.
 
@@ -64,7 +66,17 @@ Nous ne pensions pas que **transférer de la mémoire de la RAM vers la VRAM** s
 
 Dans notre cas, **toutes** les données — scène, géométrie, matériaux, caméras, textures, BVH, etc. — sont envoyées au GPU via des **SSBOs** (Shader Storage Buffer Objects). C’est le seul mécanisme suffisamment souple qu’on ait pu exploiter pour contenir des structures complexes et volumineuses.
 
-Mais rapidement, on a été confrontés à un mur pour les textures.
+Mais là aussi, tout n’est pas si simple.
+
+L’un des premiers pièges a été **l’alignement mémoire**. En GLSL, une structure contenant un `vec3` ne prend pas 12 octets, mais est **alignée sur 16 octets**. Si on ne respecte pas cette contrainte côté CPU, les données arrivent décalées, corrompues, ou pire : faussement correctes.
+
+Il a donc fallu :
+* Ajouter manuellement du **padding** dans nos structures C pour que tout reste aligné avec les attentes du GPU,
+* Ou parfois **profiter des trous laissés** par les alignements pour y glisser des petites variables (booléens, floats isolés...) — à condition de bien comprendre la règle de packing.
+
+C’est un détail invisible à l’exécution, mais un cauchemar de **debug silencieux** quand ça ne colle pas.
+
+Après les problemes d'alignements, on a été confrontés à un mur pour les textures.
 
 ### Pas de bindless textures
 
