@@ -20,9 +20,8 @@ This allows computing ray intersections by substituting the ray equation into th
 
 ### Supported Primitives
 
-
-TODO: AJOUTER UNE IMAGE DES PRIMITIVES
-
+![Primitives](https://imgur.com/zx3LZ4E.png)
+> Here are our magnificient primitives (no plane are present however).
 
 #### Sphere (`sp`)
 
