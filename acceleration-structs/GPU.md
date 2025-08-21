@@ -1,4 +1,4 @@
-[French version of the page here](GPU-FR)
+[French version of the page here](Distributed-computing-FR)
 
 # Path Tracing on GPU with Compute Shaders (GLSL)
 

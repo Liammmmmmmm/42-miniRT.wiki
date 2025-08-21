@@ -1,4 +1,4 @@
-[English version of the page here](Distributed-computing-FR)
+[English version of the page here](Distributed-computing)
 
 # Distributed computing : Le Maître et ses Workers
 
