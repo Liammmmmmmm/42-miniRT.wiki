@@ -1,4 +1,4 @@
-# 🖥️ Distributed computing : Le Maître et ses Workers
+# Distributed computing : Le Maître et ses Workers
 
 Nous parlerons ici d'une partie plutot simple en surface, mais un enfer de coordination en background : le **computing distribué**. Si rendre une image 4K avec 1000 samples par pixel sur votre laptop vous fait regretter de ne pas etre né avec des ordinateurs quantiques, cette section est pour vous. L'idée est simple : diviser pour régner, mais à l'échelle du réseau.
 
