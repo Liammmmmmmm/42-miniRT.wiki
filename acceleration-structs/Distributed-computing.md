@@ -1,126 +1,125 @@
-# Distributed computing : Le Maître et ses Workers
+[French version of the page here](GPU-FR)
 
-Nous parlerons ici d'une partie plutot simple en surface, mais un enfer de coordination en background : le **computing distribué**. Si rendre une image 4K avec 1000 samples par pixel sur votre laptop vous fait regretter de ne pas etre né avec des ordinateurs quantiques, cette section est pour vous. L'idée est simple : diviser pour régner, mais à l'échelle du réseau.
+# Distributed Computing: The Master and its Workers
 
-## Le Principe de Base : Client-Serveur
+Here we'll discuss a part that seems simple on the surface but is a coordination nightmare in the background: **distributed computing**. If rendering a 4K image with 1000 samples per pixel on your laptop makes you wish you were born with quantum computers, this section is for you. The idea is simple: divide and conquer, but on a network scale.
 
-Notre architecture repose sur un modèle classique mais diablement efficace : le **client-serveur**. Imaginez une ruche : une reine qui coordonne et des ouvrières qui bossent. Ici, c'est pareil, mais avec moins de pollen et plus de pixels.
+## The Basic Principle: Client-Server
 
-### Le Serveur (The Master)
+Our architecture relies on a classic yet devilishly efficient model: **client-server**. Imagine a beehive: a queen that coordinates and workers that do the job. Here, it's the same, but with less pollen and more pixels.
 
-Le serveur, c'est le cerveau de l'opération, le chef d'orchestre. Son rôle est noble mais minimaliste :
+### The Server (The Master)
 
-1.  **Porte d'entrée** : Il tourne en boucle sur une machine, à l'écoute sur un port réseau, attendant patiemment que des clients veuillent bien lui prêter main-forte.
-2.  **Livre de recettes** : Il connaît parfaitement la scène à render (la caméra, les objets, les matériaux, etc.). C'est la seule entité qui possède cette vision globale.
-3.  **Distributeur de tâches** : Quand un client se connecte et demande "What should I do, boss ?", le serveur lui donne la map, et le client lui renvoie ce qu'il calcule.
-4.  **Collecteur de résultats** : Enfin, et c'est son dernier grand rôle, il réceptionne les **samples** calculés par les clients et les ajoute sagement à l'image finale, qui s'ameliore petit à petit.
+The server is the brain of the operation, the conductor. Its role is noble but minimalist:
 
-### Le Client (The Worker)
+1.  **Entry Point**: It runs in a loop on a machine, listening on a network port, patiently waiting for clients to lend a hand.
+2.  **Recipe Book**: It knows the scene to render perfectly (the camera, objects, materials, etc.). It is the only entity with this global vision.
+3.  **Task Distributor**: When a client connects and asks "What should I do, boss?", the server gives it the map, and the client sends back what it calculates.
+4.  **Result Collector**: Finally, and this is its last major role, it receives the **samples** calculated by the clients and diligently adds them to the final image, which improves bit by bit.
 
-Le client, c'est la muscle de l'opération. Une bête de calcul sans état d'âme (et sans interface graphique).
+### The Client (The Worker)
 
-1.  **Machine à calculer** : Son seul but dans la vie est de manger des calculs de rayons et de recracher des samples. Il ne connaît rien du monde en dehors de la tâche qu'on lui a donnée.
-2.  **Sans interface (Headless)** : Pas de fenêtre, pas d'affichage. Cela permet de lancer des clients sur des machines distantes très légères, voire sur des serveurs dans le cloud. Toute leur puissance est dédiée au calcul pur (nous avons nous meme loué des gpu sur des serveurs pour accelerer certaines rendus).
-3.  **Éphémère** : Un client se connecte, fait son job, envoie ses résultats, et peut soit recevoir une nouvelle tâche sauf s'il a été déconnecté. La logique est simple et robuste.
+The client is the muscle of the operation. A calculation beast with no soul-searching (and no graphical interface).
 
+1.  **Calculation Machine**: Its only purpose in life is to eat ray calculations and spit out samples. It knows nothing of the world beyond the task it's given.
+2.  **No Interface (Headless)**: No window, no display. This allows launching clients on very lightweight remote machines, even on cloud servers. All their power is dedicated to pure calculation (we ourselves rented GPUs on servers to speed up some renders).
+3.  **Ephemeral**: A client connects, does its job, sends its results, and can either receive a new task unless it has been disconnected. The logic is simple and robust.
 
-## Le Réseau en C : Bienvenue au Niveau Bas
+## Networking in C: Welcome to the Low Level
 
-Ici, on quitte le monde douillet des bibliothèques haut niveau pour plonger dans les tréfords des **sockets BSD** et de la programmation système. Accrochez-vous, on va envoyer du `char *` jusqu'a vous faire regreter le.
-Il sera difficile de faire comprendre l'enfer qu'est le reseau en c sans exemple concret, on va donc manger un peu de code ici :)
+Here, we leave the cozy world of high-level libraries to dive into the depths of **BSD sockets** and system programming. Hold on tight, we're going to send so much `char *` it'll make you regret it.
+It will be hard to convey the hell that is C networking without concrete examples, so we'll chew on a bit of code here :)
 
-### La Danse des Sockets
+### The Socket Dance
 
-Toute la magie (noire) du réseau repose sur les **sockets**. Imaginez ça comme des tuyaux avec une personne a chaque bout : le serveur en crée un et se met à l'écoute, et les clients en créent un autre pour appeler.
+All the (black) magic of networking relies on **sockets**. Imagine them as pipes with a person at each end: the server creates one and starts listening, and the clients create another to call.
 
 ```c
-// --- Côté Serveur (setup) ---
-int server_fd = socket(AF_INET, SOCK_STREAM, 0); // Création du tuyaux
+// --- Server Side (setup) ---
+int server_fd = socket(AF_INET, SOCK_STREAM, 0); // Creating the pipe
 
-// ... on configure l'adresse et le port (struct sockaddr_in)...
+// ... configure address and port (struct sockaddr_in)...
 
-// La boucle principale : accept() est l'opération bloquante, le grand sommeil
+// The main loop: accept() is the blocking operation, the deep sleep
 while (1) {
     int client_socket = accept(server_fd, (struct sockaddr *)&client_addr, &addrlen);
-    // À ce stade, un client a connecté son tuyau au notre !
-    // ... Il faut maintenant gérer cette connexion...
+    // At this point, a client has connected its pipe to ours!
+    // ... Now we need to handle this connection...
 }
 ```
-> Les yeux connaisseur pourront d'ailleur remarquer que les socket reseaux utilisent... des FD ! Effectivement, on en découvre tous les jours et dans un ordinateur tout est un fd, un fichier, un terminal, et maintenant un socket reseau. Effectivement pour plus de simplicité, notre socket met une moustache et se camoufle en un simple fd, plus simple a gérer.
+> The knowledgeable eye might notice that network sockets use... FDs! Indeed, you learn something new every day, and in a computer, everything is an fd: a file, a terminal, and now a network socket. Indeed, for simplicity's sake, our socket puts on a mustache and disguises itself as a simple fd, easier to manage.
 
-Le problème ? `accept()` bloque. Si on reste là, on ne pourra gérer qu'un client à la fois. C'est là que notre ami le **multithreading** entre en jeu.
+The problem? `accept()` blocks. If we stay there, we can only handle one client at a time. This is where our friend **multithreading** comes in.
 
-### Un Client, Un Thread (The "Accept Loop")
+### One Client, One Thread (The "Accept Loop")
 
-La solution est élégante et classique : dès qu'un client se connecte, on confie son `client_socket` (son **file descriptor** ou `fd`) à un thread dédié. Le thread principal peut ainsi retourner illico à `accept()` pour accueillir le prochain client.
+The solution is elegant and classic: as soon as a client connects, we entrust its `client_socket` (its **file descriptor** or `fd`) to a dedicated thread. The main thread can then immediately return to `accept()` to welcome the next client.
 
-C'est indispensable pour pouvoir gérer plusieurs clients, mais on se retrouve en conséquence avec des threads a gérer.
+This is essential to handle multiple clients, but we consequently end up with threads to manage.
 
-### Le Petit Rituel d'Authentification (Le "Handshake")
+### The Little Authentication Ritual (The "Handshake")
 
-Avant de confier du travail à un inconnu, on vérifie son identité (de maniere tres basique, on calcule des petites images tranquilles pas un film disney). Le protocole est simple mais efficace :
+Before entrusting work to a stranger, we verify its identity (in a very basic way, we're calculating small images, not a Disney movie). The protocol is simple but effective:
 
-1.  **Défi (Challenge)** : Dès la connexion, le serveur génère une chaîne aléatoire (un **nonce**) et l'envoie au client.
-2.  **Réponse (Response)** : Le client connaît un mot de passe secret. Il combine le mot de passe et le nonce, calcule leur hash (avec **djb2** dans notre cas, on pousse pas trop) et renvoie cette signature au serveur.
-3.  **Vérification** : Le serveur fait exactement le même calcul de son côté. Si les deux hashs correspondent, le client est légitime. Sinon, `close(client_fd)`.
+1.  **Challenge**: Upon connection, the server generates a random string (a **nonce**) and sends it to the client.
+2.  **Response**: The client knows a secret password. It combines the password and the nonce, calculates their hash (using **djb2** in our case, we're not pushing it too far) and sends this signature back to the server.
+3.  **Verification**: The server does the exact same calculation on its side. If the two hashes match, the client is legitimate. Otherwise, `close(client_fd)`.
 
-L'avantage de ce systeme est que ni le client ni le serveur n'expose son mot de passe, tout en envoyant une clé unique a la connexion.
+The advantage of this system is that neither the client nor the server exposes its password, while sending a unique key upon connection.
 
-**Le point important** : Cet échange est le tout premier qui a lieu. Une fois passé, le canal de communication est considéré comme fiable et on peut passer aux choses sérieuses : l'envoi de tâches et la réception de samples.
+**The important point**: This exchange is the very first one that takes place. Once passed, the communication channel is considered reliable and we can move on to serious business: sending tasks and receiving samples.
 
-Ce systeme n'est cependant pas infaible du tout. Un client avec un bon mot de passe peut alors envoyer ce qu'il veut, et par exemple avec un programme modifier un client peut casser le rendu final. 
+This system is, however, not infallible at all. A client with a good password can then send anything it wants, and for example, with a modified program, a client could corrupt the final render.
 
+## The Custom Protocol: Sending the Universe Through a Pipe
 
-## Le Protocole Maison : Envoyer l'univers dans un Tuyau
+Once the client is authenticated, it's time to give it the tools to work. Our goal: to send it **the entire scene** (the geometry, materials, BVH accelerator, etc.). We don't let the client touch anything; we avoid problems. To illustrate this, we send our new worker the complete factory plan so they can work on it remotely.
 
-Une fois le client authentifié, il est temps de lui donner les outils pour travailler. Notre objectif : lui envoyer **l'intégralité de la scène** (la géométrie, les matériaux, l'accélérateur BVH, etc.). On ne laisse pas le client toucher a quoi que ce soit, on évite les problemes. Pour imager cela, on envoit a notre nouvel ouvrier le plan complet de l'usine pour qu'il puisse y travailler en distanciel.
+For this complex operation to remain manageable, we developed a small custom protocol, based on sending **packets with a custom header**.
 
-Pour que cette opération complexe reste gérable, on a mis au point un petit protocole maison, basé sur l'envoi de **paquets avec un header custom**.
+### The Art of the Custom Header
 
-### L'Art du Header Maison
+The principle is simple and powerful: every important data shipment is preceded by a small header that says "Heads up, here comes the data!".
 
-Le principe est simple et puissant : chaque envoi de données importantes est précédé d'un petit header qui dit "Attention, voici ce qui arrive !".
-
-Notre header tient dans 10 octets :
+Our header fits in 10 bytes:
 ```c
-uint64_t data_size;  // La taille des données qui suivent ce header
-uint16_t data_type;  // Un ID qui indique la NATURE des données (une valeur d'enum)
+uint64_t data_size;  // The size of the data following this header
+uint16_t data_type;  // An ID indicating the NATURE of the data (an enum value)
 ```
 
-Mais attention, le socket ne nous laisse envoyer que des char, comment faire ?? La réponse est plutot simple, on joue avec les pointeurs et les casts, comme seuls les développeurs C savent le faire. Car apres tout 1 unit64_t, soit 8 octets, c'est 8 char non ?
+But be careful, the socket only lets us send `char`s, so how do we do it?? The answer is rather simple: we play with pointers and casts, as only C developers know how. After all, 1 uint64_t, which is 8 bytes, is just 8 `char`s, right?
 
 ```c
-// --- Côté Serveur ---
-char	header[10];
+// --- Server Side ---
+char    header[10];
 
 *(uint64_t *)header = size;
 *(uint16_t *)(header + 8) = type;
 send(sockfd, header, 10, 0);
 ```
 
-C'est là que la magie (ou l'horreur, en fonction de votre pov) opère. On traite un simple tableau de `char` comme un `uint64_t`, puis comme un `uint16_t`, sans se soucier de l'alignement mémoire. Le C nous fait confiance, et c'est terrifiant et libérateur.
+This is where the magic (or horror, depending on your POV) happens. We treat a simple `char` array as a `uint64_t`, then as a `uint16_t`, without worrying about memory alignment. C trusts us, and it's both terrifying and liberating.
 
-Le client receptionne cela et fait l'inverse de son coté et hop, on a les donnés.
+The client receives this and does the reverse on its end, and voilà, we have the data.
 
-### La Philosophie C : "Les Types ? Une Suggestion."
+### The C Philosophy: "Types? Merely a Suggestion."
 
-Cette approque illustre parfaitement la philosophie du C. Le langage vous donne des outils bas-niveau extrêmement puissants et vous fait confiance pour les utiliser à bon escient. Vous pouvez interpréter un même bloc de mémoire (`char[10]`) comme deux types entièrement différents (`uint64_t` / `uint16_t`) en quelques opérations de pointeurs. C'est ce qui rend le C à la fois dangereux et incroyablement efficace pour ce genre de tâche.
+This approach perfectly illustrates the philosophy of C. The language gives you extremely powerful low-level tools and trusts you to use them wisely. You can interpret the same block of memory (`char[10]`) as two entirely different types (`uint64_t` / `uint16_t`) with a few pointer operations. This is what makes C both dangerous and incredibly effective for this kind of task.
 
 ![types meme](https://imgur.com/NdRUZm0.png)
 
+## The Client Sends Back the Goods: Flow Optimization
 
-## Le Client Renvoie la Marchandise : Optimisation du Flux
+Once the client is running, it calculates and **accumulates** samples for the server. But we can't let it spam the server with thousands of small packets: it would kill the bandwidth and the server's performance.
 
-Une fois le client lancé, il calcule et **accumule** des samples pour  le serveur. Mais on ne peut pas se permettre qu'il spam le serveur avec des milliers de petits paquets : ça tuerait la bande passante et les performances du serveur.
+Our solution: a batched sending policy with a **minimum timer**. The client waits at least **30 seconds** between sends. This allows:
+1.  Grouping a maximum of samples into a single send.
+2.  Drastically reducing network overhead caused by TCP headers.
+3.  Avoiding overloading the server which has to integrate this data.
 
-Notre solution : une politique d'envoi groupé avec un **timer minimal**. Le client attend au moins **30 secondes** entre deux envois. Cela permet :
-1.  De regrouper un maximum de samples en un seul envoi.
-2.  De réduire drastiquement la surcharge réseau (overhead) due aux en-têtes TCP.
-3.  D'éviter de surcharger le serveur qui doit intégrer ces données.
+### The Client's Response Header
 
-### L'En-tête de Réponse du Client
-
-Quand le timer est écoulé, le client prépare un paquet pour le serveur. Comme pour la réception, il utilise un **header custom** de 14 octets pour décrire les données qui suivent :
+When the timer expires, the client prepares a packet for the server. As for reception, it uses a **custom header** of 14 bytes to describe the following data:
 
 ```c
 char header[14];
@@ -130,37 +129,36 @@ char header[14];
 *(uint32_t *)(header + 10) = current_animation_frame;
 ```
 
-**Signification des champs :**
-- **`data_size`** : La taille brute (en octets) du bloc de données de samples qui suit l'en-tête. C'est crucial pour que le serveur sache combien d'octets lire.
-- **`accumulated_samples`** : Le nombre de samples que représente ce paquet. Permet au serveur de cumuler a ses samples sans tout casser.
-- **`current_animation_frame`** : Un identifiant de frame. **Indispensable pour les animations !** Cela empêche le serveur de mélanger les samples d'une frame N avec ceux d'une frame N+1, ce qui créerait un artefact illisible.
+**Field meanings:**
+- **`data_size`**: The raw size (in bytes) of the sample data block following the header. Crucial for the server to know how many bytes to read.
+- **`accumulated_samples`**: The number of samples this packet represents. Allows the server to accumulate them with its own samples without breaking everything.
+- **`current_animation_frame`**: A frame identifier. **Essential for animations!** Prevents the server from mixing samples from frame N with those from frame N+1, which would create an unreadable artifact.
 
-Ce système simple mais robuste garantit que la collaboration entre toutes les machines reste efficace et cohérente.
+This simple yet robust system ensures collaboration between all machines remains efficient and consistent.
 
+## Synchronization: The Machine Ballet
 
-## Synchronisation : Le Ballet des Machines
+The real challenge of distributed computing isn't making the machines calculate, but making them **work together** coherently, especially on an animation where the scene evolves.
 
-Le vrai défi du computing distribué n'est pas de faire calculer les machines, mais de les faire **travailler ensemble** de manière cohérente, surtout sur une animation où la scène évolue.
+### The Final Countdown (Static Render)
 
-### Le Décompte Final (Render Statique)
+During a fixed image render, each client calculates until it reaches the number of samples requested by the server. But they don't all finish at the same time!
 
-Lors d'un render d'image fixe, chaque client calcule jusqu'à atteindre le nombre de samples demandé par le serveur. Mais ils n'arrivent pas tous en même temps !
+- **The Patient Server**: When a client finishes, it sends its last packet. The server, however, waits an **additional 30 seconds** after the "theoretical end" of the render. This window ensures we receive the **final samples** from all clients, even those with a slow connection or a slightly long final calculation. It's the minimal courtesy to avoid cutting someone off mid-send.
 
-- **Le Serveur Patient** : Quand un client fini, il envoie son dernier paquet. Le serveur, lui, attend **30 secondes supplémentaires** après la "fin théorique" du render. Cette fenêtre permet de s'assurer de bien recevoir les **derniers samples** de tous les clients, même ceux qui ont une connexion lente ou un dernier calcul un peu long. C'est la politesse minimale pour éviter de couper quelqu'un en plein envoi.
+### The Race Against the Clock (Animation)
 
-### La Course contre la Montre (Animation)
+For an animation, it's a whole different ball game. Each frame is a new render, with a **potentially different scene state**.
 
-Pour une animation, c'est une autre paire de manches. Chaque frame est un nouveau render, avec un **état de scène potentiellement différent**.
-
-- **Nouvelle Map, Nouvelle Donne** : À chaque nouvelle frame, le serveur **renvoie la scène mise à jour** (la map) à tous les clients connectés, en utilisant le même protocole de header custom. Les clients jettent alors leur ancien état et recommencent à zéro sur la nouvelle frame.
-- **Rester en Phase** : Le champ `current_animation_frame` dans l'en-tête client devient vital. Il permet au serveur d'**ignorer silencieusement** les paquets de samples qui arrivent en retard pour une frame précédente. Un client lent sur la frame 42 alors que tout le monde est passé à la frame 43 ? Ses paquets seront jetés. C'est cruel, mais nécessaire pour que le render de l'animation avance à un rythme constant.
+- **New Map, New Deal**: For each new frame, the server **resends the updated scene** (the map) to all connected clients, using the same custom header protocol. The clients then discard their old state and start from scratch on the new frame.
+- **Staying in Phase**: The `current_animation_frame` field in the client header becomes vital. It allows the server to **silently ignore** sample packets arriving late for a previous frame. A client slow on frame 42 while everyone else has moved to frame 43? Its packets will be discarded. It's cruel, but necessary for the animation render to progress at a steady pace.
 
 ## Conclusion
 
-Notre système de computing distribué, bien que rudimentaire, est incroyablement efficace. Il transforme un réseau d'ordinateurs disparates en une seule et immense machine à calculer, capable de venir à bout de renders complexes (merci les cluster de dell de 42).
+Our distributed computing system, although rudimentary, is incredibly effective. It transforms a network of disparate computers into a single, immense calculating machine, capable of tackling complex renders (thanks to 42's Dell clusters).
 
 ---
 
-**Note a OVH**
+**Note to OVH**
 
-> *Pour booster un peu nos vitesses de rendu, on a tenté de louer 2 H100 chez OVH. Après un ticket au support, la réponse fut un refus poli, estimant que notre projet de ray tracer n'était "pas assez sérieux" pour justifier l'accès à une telle ressource. On se contentera des 5090...*
+> *To boost our rendering speeds a bit, we tried to rent 2 H100s from OVH. After a support ticket, the response was a polite refusal, stating that our ray tracer project was "not serious enough" to justify access to such a resource. We'll make do with the 5090s...*
