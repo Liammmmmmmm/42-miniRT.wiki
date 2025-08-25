@@ -2,9 +2,8 @@
 
 # Overview
 
-> 💡 **To be inserted at the top of the page**:
-> 🖼️ **Full-screen image of a striking render** — Sponza or San Miguel scene, high resolution, with natural lighting, visible GI, and varied materials.
-> *Caption: Our miniRT*
+![Sponza](https://imgur.com/QvYqsTx.png)
+> Our miniRT on Sponza
 
 ## A simple raytracer… at first glance
 
@@ -16,8 +15,8 @@ The basic goal is straightforward:
 * Scene editing without restarting the program
 * And display via MiniLibX
 
-> 💡 *Image here: basic render (simple shapes, hard shadows) matching the original subject*
-> *Caption: Render meeting the minimal requirements of miniRT.*
+![requirements](https://imgur.com/WAFxGO7.png)
+> This render meet a bit more than the minimal requirements of miniRT.
 
 But from the very beginning, with [madelvin](https://github.com/delmath), we wanted to go further — test the limits of the project, and see how far we could push both it and ourselves by exploring new things.
 
@@ -49,7 +48,7 @@ Some of the features built with that in mind:
 * Progressive rendering to watch the image converge
 * Graphical interface to edit the scene on the fly
 
-> 💡 *Image: dense scene like Sponza or San Miguel (depending on the top one)*
+> 💡 *Image: dense scene like San Miguel*
 > *Caption: Complex scene rendered with path tracing, BVH accelerated.*
 
 ## What this wiki is for
@@ -66,5 +65,14 @@ This wiki gathers the technical documentation for all major parts of the project
 
 ## More renders
 
-> 💡 *Images: several different renders, varied moods*
-> *Caption: A few scenes rendered with the engine — interiors, exteriors, translucent objects, and more.*
+![low poly snowy house](https://imgur.com/2TyJPyi.png)
+> A low poly snowy house
+
+![ruin scan](https://imgur.com/CmThDod.png)
+> Render of a 3d scanned ruin
+
+![dragon in a box](https://imgur.com/H4MObPD.png)
+> Glass dragon in a box, inspired by [@SebastianLague](https://www.youtube.com/@SebastianLague)
+
+![mirror](https://imgur.com/dKkyjzc.png)
+> A plane and a sphere, with a great metallic checker
