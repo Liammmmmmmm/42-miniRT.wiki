@@ -29,4 +29,4 @@ If you can fluently read the standard galactic alphabet, this option is for you
 
 #### `--caustic=<photons_per_light>;<search_radius>;<normalization_factor>`
 
-Enables the rendering of caustics, which are the light patterns created when light is refracted or reflected by curved objects. (more informations in the [Caustics page](Caustics and Photon Mapping))
+Enables the rendering of caustics, which are the light patterns created when light is refracted or reflected by curved objects. (more informations in the [Caustics page](Caustics))
