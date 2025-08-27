@@ -20,7 +20,7 @@ For a given set of photons and a given axis, the algorithm finds the median phot
 
 Our implementation builds the tree iteratively using a stack, which is more efficient and avoids the stack depth limitations of a purely recursive approach.
 
-k-Nearest Neighbors (k-NN) Search
+### k-Nearest Neighbors (k-NN) Search
 Once built, the tree is ready to perform fast nearest-neighbor searches.
 
 #### Descent:
