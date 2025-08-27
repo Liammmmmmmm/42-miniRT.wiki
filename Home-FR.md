@@ -76,3 +76,6 @@ Ce wiki rassemble la documentation technique de toutes les parties importantes d
 
 ![mirror](https://imgur.com/dKkyjzc.png)
 > A plane and a sphere, with a great metallic checker
+
+![Primitives](https://imgur.com/zx3LZ4E.png)
+> Nos magnifiques primitives exposées dans un musée (il n'y a pas de plan dans la scène par contre).

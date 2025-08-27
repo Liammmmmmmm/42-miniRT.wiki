@@ -28,6 +28,13 @@ This will help:
 
 ![BVH Depth](https://imgur.com/pQczcTr.png)
 
+## BVH box debug
+
+This mode allow us to visualize the boxees of the BVH, so we can quickly detect if there is anny issue with it's build
+
+![BVH illustration](https://imgur.com/zUdjYgb.png)
+
+
 ## Why Use Debug Modes?
 
 Debug modes are not a luxury. They’re essential when building a path tracer from scratch — especially to catch subtle bugs early:

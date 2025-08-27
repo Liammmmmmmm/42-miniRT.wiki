@@ -76,3 +76,6 @@ This wiki gathers the technical documentation for all major parts of the project
 
 ![mirror](https://imgur.com/dKkyjzc.png)
 > A plane and a sphere, with a great metallic checker
+
+![Primitives](https://imgur.com/zx3LZ4E.png)
+> Here are our magnificient primitives (no plane are present however).
