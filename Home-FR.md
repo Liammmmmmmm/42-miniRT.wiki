@@ -2,9 +2,8 @@
 
 # Overview
 
-> 💡 **À insérer tout en haut de la page** :
-> 🖼️ **Image plein écran d’un rendu marquant** — scène Sponza ou San Miguel, haute résolution, avec lumière naturelle, GI visible, matériaux variés.
-> *Légende : Notre miniRT*
+![Sponza](https://imgur.com/QvYqsTx.png)
+> Notre miniRT sur Sponza
 
 ## Un simple raytracer... à première vue
 
@@ -16,8 +15,8 @@ L’objectif de base est simple :
 * Une edition de scène sans redémarrage du programme
 * Et un affichage via MiniLibX
 
-> 💡 *Image ici : rendu basique (formes simples, ombres dures) conforme au sujet original*
-> *Légende : Rendu correspondant aux attentes minimales de miniRT.*
+![requirements](https://imgur.com/WAFxGO7.png)
+> Voici un rendu type dépassant déjà les attentes du sujet.
 
 Mais dès le départ, avec [madelvin](https://github.com/delmath), on a voulu aller plus loin, tester les limites du projet, et voir jusqu'où on pouvait pousser ce projet, et nous pousser nous même découvrir de nouvelles choses.
 
@@ -36,8 +35,8 @@ Parmi les principales fonctionnalités qu'on a implémenté :
 * Support des **skyboxes HDRI** avec **importance sampling**
 * Et plein d'autres choses à découvrir dans ce wiki
 
-> 💡 *Image : scène réaliste avec métaux, verres, lumière douce*
-> *Légende : Exemple de rendu path tracing avec matériaux complexes.*
+![dinner table](https://imgur.com/b63ZIF1.png)
+> Example path tracing render with multiple differents materials.
 
 ## Conçu pour la complexité
 
@@ -49,8 +48,8 @@ Quelques-unes des fonctionnalités prévues pour ça :
 * Rendu progressif pour voir l’image s'améliorer
 * Interface graphique pour ajuster la scène à la volée
 
-> 💡 *Image : scène dense type Sponza ou San Miguel, selon celle du haut*
-> *Légende : Scène complexe rendue en path tracing, avec accélération BVH.*
+![church](https://imgur.com/RMNrfSz.png)
+> Light throught colored glass
 
 ## À quoi sert ce wiki ?
 
@@ -66,5 +65,14 @@ Ce wiki rassemble la documentation technique de toutes les parties importantes d
 
 ## Plus de rendus
 
-> 💡 *Images : plusieurs rendus différents, ambiances variées*
-> *Légende : Quelques scènes rendues avec le moteur — intérieurs, extérieurs, objets translucides, etc.*
+![low poly snowy house](https://imgur.com/2TyJPyi.png)
+> A low poly snowy house
+
+![ruin scan](https://imgur.com/CmThDod.png)
+> Render of a 3d scanned ruin
+
+![dragon in a box](https://imgur.com/H4MObPD.png)
+> Glass dragon in a box, inspired by [@SebastianLague](https://www.youtube.com/@SebastianLague)
+
+![mirror](https://imgur.com/dKkyjzc.png)
+> A plane and a sphere, with a great metallic checker

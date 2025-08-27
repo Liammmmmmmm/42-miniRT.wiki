@@ -35,8 +35,8 @@ Main features we implemented:
 * Support for **HDRI skyboxes** with **importance sampling**
 * And many more features you'll find throughout this wiki
 
-> 💡 *Image: realistic scene with metal, glass, soft lighting*
-> *Caption: Example path tracing render with complex materials.*
+![dinner table](https://imgur.com/b63ZIF1.png)
+> Example path tracing render with multiple differents materials.
 
 ## Built for complexity
 
@@ -48,8 +48,8 @@ Some of the features built with that in mind:
 * Progressive rendering to watch the image converge
 * Graphical interface to edit the scene on the fly
 
-> 💡 *Image: dense scene like San Miguel*
-> *Caption: Complex scene rendered with path tracing, BVH accelerated.*
+![church](https://imgur.com/RMNrfSz.png)
+> Light throught colored glass
 
 ## What this wiki is for
 
