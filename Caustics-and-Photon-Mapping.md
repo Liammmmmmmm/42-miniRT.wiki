@@ -18,6 +18,8 @@ Each photon is traced through the scene from the light source. As it intersects 
 
 * **Absorption**: With each interaction, the photon may lose some of its energy, which is absorbed by the material.
 
+![photon emission](https://imgur.com/8oa9jMW.png)
+
 #### Storage
 A photon is only stored in the photon map under a specific condition:
 * it must first interact with a specular (reflective or refractive) surface and then subsequently hit a diffuse (matte) surface. This ensures that the map only contains photons that contribute to the caustic effect. Each stored photon contains its final position and the power it carries.
@@ -45,4 +47,5 @@ This total power is then divided by the area of the circle (πr²).
 
 The result is a density estimation of the light energy, which represents the intensity and color of the caustics at that point. This calculated color is then added to the final color of the pixel being rendered.
 
-Result
+## Result
+![result](https://imgur.com/nLczyUO.png)
