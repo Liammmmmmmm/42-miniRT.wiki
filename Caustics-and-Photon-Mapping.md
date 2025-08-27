@@ -1,10 +1,10 @@
-Introduction
+### Introduction
 
 Les caustics sont les motifs lumineux brillants que l'on observe lorsque la lumière est focalisée après avoir été réfléchie par une surface courbe ou réfractée à travers un objet transparent. Notre moteur de rendu simule ces effets complexes en utilisant une technique appelée Photon Mapping.
 
 Le principe est de simuler le trajet d'un grand nombre de photons depuis les sources lumineuses jusqu'à ce qu'elles frappent les surfaces de la scène. Cela se déroule en deux passes principales.
 
-Passe 1 : Le Lancer de Photons (Construction de la Carte)
+### Passe 1 : Le Lancer de Photons (Construction de la Carte)
 La première étape consiste à construire une "carte" qui représente l'illumination indirecte due aux caustics.
 
 Émission : Des milliers de photons sont émis depuis chaque source lumineuse de la scène. Chaque photon transporte une petite fraction de l'énergie totale de la lumière. La direction de départ de chaque photon est choisie de manière aléatoire pour couvrir toutes les possibilités.
@@ -19,7 +19,7 @@ Stockage : Un photon n'est pas stocké à chaque rebond. Il n'est enregistré da
 
 À la fin de cette passe, nous obtenons un nuage de points en 3D, où chaque point représente un photon stocké avec sa position et l'énergie lumineuse qu'il transporte.
 
-Passe 2 : L'Estimation de la Radiance (Phase de Rendu)
+### Passe 2 : L'Estimation de la Radiance (Phase de Rendu)
 La deuxième étape a lieu pendant le rendu final de l'image.
 
 Intersection : Lorsqu'un rayon lancé depuis la caméra frappe une surface en un point P, le moteur de rendu calcule l'éclairage direct comme d'habitude. Pour ajouter les caustics, il doit estimer l'énergie lumineuse déposée par les photons autour de ce point P.
