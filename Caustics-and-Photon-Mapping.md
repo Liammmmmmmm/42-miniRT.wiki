@@ -18,8 +18,7 @@ Each photon is traced through the scene from the light source. As it intersects 
 
 #### Storage
 A photon is only stored in the photon map under a specific condition:
-
-it must first interact with a specular (reflective or refractive) surface and then subsequently hit a diffuse (matte) surface. This ensures that the map only contains photons that contribute to the caustic effect. Each stored photon contains its final position and the power it carries.
+* it must first interact with a specular (reflective or refractive) surface and then subsequently hit a diffuse (matte) surface. This ensures that the map only contains photons that contribute to the caustic effect. Each stored photon contains its final position and the power it carries.
 
 At the end of this pass, we have a point cloud, the photon map, which represents the caustic illumination deposited throughout the scene.
 
