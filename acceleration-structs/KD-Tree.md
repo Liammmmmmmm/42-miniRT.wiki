@@ -23,19 +23,16 @@ Our implementation builds the tree iteratively using a stack, which is more effi
 ### k-Nearest Neighbors (k-NN) Search
 Once built, the tree is ready to perform fast nearest-neighbor searches.
 
-1. Descent:
+1. ***Descent:***
 The search starts at the root of the tree. At each internal node, the algorithm compares the query point's coordinate with the node's splitting position. This determines whether to traverse to the left or right child first—the one containing the query point. This process continues until a leaf node is reached.
 
-2. Candidate Gathering:
+2. ***Candidate Gathering:***
 At the leaf node, the distances from the query point to all photons within that leaf are calculated. A sorted list of the k best candidates found so far is maintained. This list also defines a current search radius, determined by the distance to the farthest of the k candidates.
 
-3. Backtracking and Pruning:
+3. ***Backtracking and Pruning:***
 This is the key to the k-d tree's efficiency. As the algorithm traverses back up the tree from the leaf, it performs a crucial check at each parent node:
-
-It determines if the current search sphere (centered at the query point with the current search radius) intersects the splitting plane of the node.
-
-If it does not intersect, it means that the entire other branch of the tree cannot possibly contain any photons closer than the ones already found. That entire branch is pruned (ignored), saving a massive amount of computation.
-
-If it does intersect, the algorithm must then also traverse down the other branch to check for potentially closer candidates.
+      * It determines if the current search sphere (centered at the query point with the current search radius) intersects the splitting plane of the node.
+      * If it does not intersect, it means that the entire other branch of the tree cannot possibly contain any photons closer than the ones already found. That entire branch is pruned (ignored), saving a massive amount of computation.
+      * If it does intersect, the algorithm must then also traverse down the other branch to check for potentially closer candidates.
 
 This intelligent pruning strategy ensures that only the relevant regions of space are ever explored, making the search extremely fast on average.
