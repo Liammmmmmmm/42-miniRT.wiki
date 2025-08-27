@@ -2,19 +2,22 @@
 
 Caustics are the intricate patterns of light created when light rays are focused by reflection or refraction. Common examples include the bright lines at the bottom of a swimming pool or the focused light passing through a glass of water. Our path tracer simulates this phenomenon using a technique called Photon Mapping. This approach allows for a physically plausible and visually compelling representation of these complex lighting effects.
 
-### Part 1: Photon Tracing (Building the Photon Map)
+## Part 1: Photon Tracing (Building the Photon Map)
 
-* **Emission**: For each light source, a large number of energy packets, called photons, are emitted in random directions. Each photon carries a fraction of the light's total power and color.
+Emission: For each light source, a large number of energy packets, called photons, are emitted in random directions. Each photon carries a fraction of the light's total power and color.
 
-* **Tracing**: Each photon is traced through the scene from the light source. As it intersects with objects, its path is altered based on the material properties of the surface it hits:
+Tracing: Each photon is traced through the scene from the light source. As it intersects with objects, its path is altered based on the material properties of the surface it hits:
 
-> Reflection: If the surface is metallic or reflective, the photon bounces off according to the laws of reflection.
+* **Reflection**: If the surface is metallic or reflective, the photon bounces off according to the laws of reflection.
 
-> Refraction: If the surface is transparent (dielectric, like glass or water), the photon is refracted, changing its direction as it passes through the material.
+* **Refraction**: If the surface is transparent (dielectric, like glass or water), the photon is refracted, changing its direction as it passes through the material.
 
-> Absorption: With each interaction, the photon may lose some of its energy, which is absorbed by the material.
+* **Absorption**: With each interaction, the photon may lose some of its energy, which is absorbed by the material.
 
-Storage: A photon is only stored in the photon map under a specific condition: it must first interact with a specular (reflective or refractive) surface and then subsequently hit a diffuse (matte) surface. This ensures that the map only contains photons that contribute to the caustic effect. Each stored photon contains its final position and the power it carries.
+# Storage
+A photon is only stored in the photon map under a specific condition:
+
+it must first interact with a specular (reflective or refractive) surface and then subsequently hit a diffuse (matte) surface. This ensures that the map only contains photons that contribute to the caustic effect. Each stored photon contains its final position and the power it carries.
 
 At the end of this pass, we have a point cloud, the photon map, which represents the caustic illumination deposited throughout the scene.
 
