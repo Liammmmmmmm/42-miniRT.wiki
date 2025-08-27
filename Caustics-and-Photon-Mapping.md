@@ -2,6 +2,7 @@
 
 Caustics are the intricate patterns of light created when light rays are focused by reflection or refraction. Common examples include the bright lines at the bottom of a swimming pool or the focused light passing through a glass of water. Our path tracer simulates this phenomenon using a technique called Photon Mapping. This approach allows for a physically plausible and visually compelling representation of these complex lighting effects.
 
+![caustic exemple](https://imgur.com/k5wwCGw.png)
 
 ## Part 1: Photon Tracing (Building the Photon Map)
 
