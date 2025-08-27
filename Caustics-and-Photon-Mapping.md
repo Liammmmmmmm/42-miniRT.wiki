@@ -22,6 +22,7 @@ A photon is only stored in the photon map under a specific condition:
 
 At the end of this pass, we have a point cloud, the photon map, which represents the caustic illumination deposited throughout the scene.
 
+note for the photon storage we use a [kd-tree](KD-Tree).
 
 ## Part 2: Radiance Estimation (Final Rendering)
 The second pass occurs during the rendering of the final image. The previously generated photon map is used to calculate the final caustic contribution for each pixel.
