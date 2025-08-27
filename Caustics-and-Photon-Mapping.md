@@ -8,11 +8,11 @@ Caustics are the intricate patterns of light created when light rays are focused
 
 * **Tracing**: Each photon is traced through the scene from the light source. As it intersects with objects, its path is altered based on the material properties of the surface it hits:
 
-Reflection: If the surface is metallic or reflective, the photon bounces off according to the laws of reflection.
+> Reflection: If the surface is metallic or reflective, the photon bounces off according to the laws of reflection.
 
-Refraction: If the surface is transparent (dielectric, like glass or water), the photon is refracted, changing its direction as it passes through the material.
+> Refraction: If the surface is transparent (dielectric, like glass or water), the photon is refracted, changing its direction as it passes through the material.
 
-Absorption: With each interaction, the photon may lose some of its energy, which is absorbed by the material.
+> Absorption: With each interaction, the photon may lose some of its energy, which is absorbed by the material.
 
 Storage: A photon is only stored in the photon map under a specific condition: it must first interact with a specular (reflective or refractive) surface and then subsequently hit a diffuse (matte) surface. This ensures that the map only contains photons that contribute to the caustic effect. Each stored photon contains its final position and the power it carries.
 
