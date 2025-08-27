@@ -1,4 +1,7 @@
 
+[![Animation done with minirt](https://i.imgur.com/jQgXF1A.gif)](https://youtu.be/p3YbRX_fVk4)
+
+
 > How to Create an Animation
 
 To create an animation, start by setting the `--animate` flag:
