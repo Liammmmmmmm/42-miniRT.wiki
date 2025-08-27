@@ -15,8 +15,8 @@ For a given set of photons and a given axis, the algorithm finds the median phot
       * All photons with a larger coordinate value are placed in the "right" child node.
 
 3. Nodes: This process generates two types of nodes:
-* ***Internal Nodes***: These nodes store the splitting axis (X, Y, or Z), the position of the splitting plane (the median's coordinate), and pointers to their left and right children.
-* ***Leaf Nodes***: When a node contains fewer photons than a predefined threshold, the partitioning stops, and that node becomes a leaf. It directly stores a small list of the photons within its spatial region.
+      * ***Internal Nodes***: These nodes store the splitting axis (X, Y, or Z), the position of the splitting plane (the median's coordinate), and pointers to their left and right children.
+      * ***Leaf Nodes***: When a node contains fewer photons than a predefined threshold, the partitioning stops, and that node becomes a leaf. It directly stores a small list of the photons within its spatial region.
 
 Our implementation builds the tree iteratively using a stack, which is more efficient and avoids the stack depth limitations of a purely recursive approach.
 
