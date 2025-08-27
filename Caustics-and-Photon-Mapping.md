@@ -14,7 +14,7 @@ Tracing: Each photon is traced through the scene from the light source. As it in
 
 * **Absorption**: With each interaction, the photon may lose some of its energy, which is absorbed by the material.
 
-# Storage
+#### Storage
 A photon is only stored in the photon map under a specific condition:
 
 it must first interact with a specular (reflective or refractive) surface and then subsequently hit a diffuse (matte) surface. This ensures that the map only contains photons that contribute to the caustic effect. Each stored photon contains its final position and the power it carries.
@@ -22,7 +22,7 @@ it must first interact with a specular (reflective or refractive) surface and th
 At the end of this pass, we have a point cloud, the photon map, which represents the caustic illumination deposited throughout the scene.
 
 
-### Part 2: Radiance Estimation (Final Rendering)
+## Part 2: Radiance Estimation (Final Rendering)
 The second pass occurs during the rendering of the final image. The previously generated photon map is used to calculate the final caustic contribution for each pixel.
 
 Intersection Point: When a camera ray hits a diffuse surface at a specific point, the renderer needs to determine how much caustic light is illuminating that point.
