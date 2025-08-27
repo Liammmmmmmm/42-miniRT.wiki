@@ -9,7 +9,7 @@ These simple algorithms don't improve the actual quality of the render, but they
 
 We provide below visual comparisons with three versions of the same scene:
 
-![without upscaling](https://imgur.com/q9rlV90.png)
+![without upscaling](https://imgur.com/iblkuif.png)
 > Here it is without any upscaling algorithm
 
 ## Bilinear Interpolation
@@ -37,7 +37,7 @@ This algorithm offers **sharper results** and **less visible blurring**, especia
 * Visual result: sharper, more natural transitions
 * Artifacts: slight overshoots in rare cases
 
-![bicubic upscaling](https://imgur.com/iblkuif.png)
+![bicubic upscaling](https://imgur.com/q9rlV90.png)
 > Here it is with bicubic upscaling
 
 ## Why is the result that bad
