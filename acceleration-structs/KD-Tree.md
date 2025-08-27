@@ -1,38 +1,40 @@
-Introduction
-Un k-d tree (arbre k-dimensionnel) est une structure de données spatiale utilisée pour organiser un ensemble de points dans un espace à k dimensions. Dans notre cas (k=3), il est utilisé pour structurer le nuage de photons dans l'espace 3D de la scène.
+### Overview
+A k-d tree is a binary space-partitioning data structure used for organizing points in a k-dimensional space. We use a 3D k-d tree to store and efficiently query the millions of photons generated for the caustic photon map.
 
-Son objectif principal est de rendre les recherches spatiales, comme la recherche des plus proches voisins, extrêmement rapides. Au lieu de comparer un point avec tous les autres photons de la scène (ce qui serait très lent), le k-d tree permet d'éliminer d'immenses portions de l'espace en quelques étapes, transformant une recherche lente en une opération quasi-instantanée.
+The primary advantage of a k-d tree is its ability to perform spatial queries, most notably the k-Nearest Neighbors (k-NN) search, much faster than a linear search. Instead of comparing a query point against every single photon, the tree's hierarchical structure allows us to discard large regions of space, drastically reducing the number of comparisons needed.
 
-On peut le voir comme une version avancée du jeu "20 Questions", où chaque question divise l'espace de recherche en deux pour trouver rapidement un point.
+### Tree Construction
+The k-d tree is built once, after all photons have been traced and stored. The process recursively partitions the set of photons.
 
-Construction de l'Arbre
-La construction du k-d tree est un processus qui prend en entrée le nuage de photons non trié et le réorganise de manière hiérarchique. Notre implémentation utilise une approche itérative (basée sur une pile) pour des raisons d'efficacité et pour éviter les limites de la récursion.
+#### Axis Cycling:
+The partitioning is performed by splitting the set of photons along a plane perpendicular to one of the coordinate axes. The axis of division cycles with each level of depth in the tree: first the X-axis, then the Y-axis, then the Z-axis, and so on.
 
-Partition de l'Espace : Le principe est de diviser récursivement le nuage de points en deux sous-ensembles de taille égale.
+#### Median Splitting:
+For a given set of photons and a given axis, the algorithm finds the median photon along that axis. This median photon acts as the pivot for the partition.
 
-Au premier niveau (la racine de l'arbre), on divise l'espace selon l'axe X.
+All photons with a smaller coordinate value on that axis are placed in the "left" child node.
 
-Aux niveaux suivants, on alterne l'axe de division : Y, puis Z, puis on recommence avec X, etc.
+All photons with a larger coordinate value are placed in the "right" child node.
 
-Choix du Pivot : Pour un axe donné, l'algorithme trouve le photon médian. C'est le photon qui, si tous les photons étaient triés sur cet axe, se trouverait exactement au milieu. Tous les photons avec une coordonnée inférieure à celle du médian vont dans le sous-arbre de gauche, et tous ceux avec une coordonnée supérieure vont dans le sous-arbre de droite.
+Nodes: This process generates two types of nodes:
+* ***Internal Nodes***: These nodes store the splitting axis (X, Y, or Z), the position of the splitting plane (the median's coordinate), and pointers to their left and right children.
+* ***Leaf Nodes***: When a node contains fewer photons than a predefined threshold, the partitioning stops, and that node becomes a leaf. It directly stores a small list of the photons within its spatial region.
 
-Nœuds Internes et Feuilles : Ce processus de division crée l'arbre :
+Our implementation builds the tree iteratively using a stack, which is more efficient and avoids the stack depth limitations of a purely recursive approach.
 
-Nœud Interne : Chaque nœud qui effectue une division stocke l'axe de coupe (X, Y, ou Z), la position du plan de coupe (la coordonnée du photon médian), et des pointeurs vers ses deux enfants (gauche et droit).
+k-Nearest Neighbors (k-NN) Search
+Once built, the tree is ready to perform fast nearest-neighbor searches.
 
-Nœud Feuille : Lorsque le nombre de photons dans un sous-ensemble devient très petit (inférieur à un seuil prédéfini), la division s'arrête. Ce nœud devient une "feuille" et stocke directement la petite liste des photons qu'il contient.
+Descent: The search starts at the root of the tree. At each internal node, the algorithm compares the query point's coordinate with the node's splitting position. This determines whether to traverse to the left or right child first—the one containing the query point. This process continues until a leaf node is reached.
 
-Recherche dans l'Arbre : Les k Plus Proches Voisins (k-NN)
-Une fois l'arbre construit, il peut être utilisé pour trouver efficacement les k photons les plus proches d'un point P.
+Candidate Gathering: At the leaf node, the distances from the query point to all photons within that leaf are calculated. A sorted list of the k best candidates found so far is maintained. This list also defines a current search radius, determined by the distance to the farthest of the k candidates.
 
-Descente : La recherche commence à la racine. À chaque nœud, on compare la coordonnée du point P sur l'axe de coupe du nœud. Cela nous indique quel chemin (gauche ou droit) est le plus susceptible de contenir les voisins les plus proches. L'algorithme descend dans l'arbre en suivant ce chemin jusqu'à atteindre une feuille.
+Backtracking and Pruning: This is the key to the k-d tree's efficiency. As the algorithm traverses back up the tree from the leaf, it performs a crucial check at each parent node:
 
-Examen de la Feuille : Une fois dans une feuille, une recherche par force brute est effectuée sur le petit nombre de photons qu'elle contient. Les distances sont calculées, et une liste des k meilleurs candidats est maintenue et mise à jour.
+It determines if the current search sphere (centered at the query point with the current search radius) intersects the splitting plane of the node.
 
-Retour en Arrière (Backtracking) : C'est l'étape la plus importante. En remontant l'arbre, à chaque nœud, l'algorithme effectue une vérification cruciale : il regarde si la sphère de recherche (définie par la distance au plus éloigné des k voisins trouvés jusqu'à présent) intersecte le plan de coupe du nœud.
+If it does not intersect, it means that the entire other branch of the tree cannot possibly contain any photons closer than the ones already found. That entire branch is pruned (ignored), saving a massive amount of computation.
 
-Si la sphère ne traverse pas le plan, cela signifie que l'autre sous-arbre ne peut contenir aucun photon plus proche. On peut donc l'ignorer en toute sécurité, ce qui permet de gagner un temps considérable.
+If it does intersect, the algorithm must then also traverse down the other branch to check for potentially closer candidates.
 
-Si la sphère traverse le plan, il existe une chance qu'un voisin encore plus proche se trouve dans l'autre sous-arbre. L'algorithme doit alors également descendre et explorer cette autre branche.
-
-Grâce à ce mécanisme de taille intelligente, le k-d tree garantit de trouver les véritables plus proches voisins sans jamais avoir à parcourir la totalité des points.
+This intelligent pruning strategy ensures that only the relevant regions of space are ever explored, making the search extremely fast on average.
