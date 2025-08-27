@@ -27,13 +27,17 @@ At the end of this pass, we have a point cloud, the photon map, which represents
 note for the photon storage we use a [kd-tree](KD-Tree).
 
 ## Part 2: Radiance Estimation (Final Rendering)
+
 The second pass occurs during the rendering of the final image. The previously generated photon map is used to calculate the final caustic contribution for each pixel.
 
-Intersection Point: When a camera ray hits a diffuse surface at a specific point, the renderer needs to determine how much caustic light is illuminating that point.
+#### Intersection Point:
+When a camera ray hits a diffuse surface at a specific point, the renderer needs to determine how much caustic light is illuminating that point.
 
-Nearest Neighbor Search: To do this, it queries the photon map to find a fixed number of the nearest photons to the intersection point (e.g., the 50 closest). This search is performed with extreme efficiency using a k-d tree data structure, which spatially organizes the photons.
+#### Nearest Neighbor Search:
+To do this, it queries the photon map to find a fixed number of the nearest photons to the intersection point (e.g., the 50 closest). This search is performed with extreme efficiency using a k-d tree data structure, which spatially organizes the photons.
 
-Radiance Calculation: Once the nearest photons are found, the algorithm calculates the distance to the farthest photon in that group. This distance defines the radius of a circle around the intersection point.
+#### Radiance Calculation:
+Once the nearest photons are found, the algorithm calculates the distance to the farthest photon in that group. This distance defines the radius of a circle around the intersection point.
 
 The power of all photons within this circle is summed up.
 
