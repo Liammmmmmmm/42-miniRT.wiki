@@ -1,37 +1,37 @@
-### Introduction
+### Overview
 
-Les caustics sont les motifs lumineux brillants que l'on observe lorsque la lumière est focalisée après avoir été réfléchie par une surface courbe ou réfractée à travers un objet transparent. Notre moteur de rendu simule ces effets complexes en utilisant une technique appelée Photon Mapping.
+Caustics are the intricate patterns of light created when light rays are focused by reflection or refraction. Common examples include the bright lines at the bottom of a swimming pool or the focused light passing through a glass of water. Our path tracer simulates this phenomenon using a technique called Photon Mapping. This approach allows for a physically plausible and visually compelling representation of these complex lighting effects.
 
-Le principe est de simuler le trajet d'un grand nombre de photons depuis les sources lumineuses jusqu'à ce qu'elles frappent les surfaces de la scène. Cela se déroule en deux passes principales.
+### Part 1: Photon Tracing (Building the Photon Map)
 
-### Passe 1 : Le Lancer de Photons (Construction de la Carte)
-La première étape consiste à construire une "carte" qui représente l'illumination indirecte due aux caustics.
+* **Emission**: For each light source, a large number of energy packets, called photons, are emitted in random directions. Each photon carries a fraction of the light's total power and color.
 
-Émission : Des milliers de photons sont émis depuis chaque source lumineuse de la scène. Chaque photon transporte une petite fraction de l'énergie totale de la lumière. La direction de départ de chaque photon est choisie de manière aléatoire pour couvrir toutes les possibilités.
+* **Tracing**: Each photon is traced through the scene from the light source. As it intersects with objects, its path is altered based on the material properties of the surface it hits:
 
-Trajet : Chaque photon est ensuite tracé à travers la scène, rebondissant sur les objets qu'il rencontre. Son comportement dépend du matériau de la surface :
+Reflection: If the surface is metallic or reflective, the photon bounces off according to the laws of reflection.
 
-S'il frappe une surface réfléchissante (métallique), il rebondit simplement, en changeant de direction.
+Refraction: If the surface is transparent (dielectric, like glass or water), the photon is refracted, changing its direction as it passes through the material.
 
-S'il frappe une surface transparente (diélectrique, comme du verre ou de l'eau), il se sépare : une partie est réfléchie et une autre est réfractée (elle traverse l'objet en déviant).
+Absorption: With each interaction, the photon may lose some of its energy, which is absorbed by the material.
 
-Stockage : Un photon n'est pas stocké à chaque rebond. Il n'est enregistré dans notre "carte de photons" que lorsqu'il frappe une surface diffuse (non-spéculaire) après avoir été réfléchi ou réfracté par une surface spéculaire. C'est cette condition qui nous permet de ne capturer que les photons contribuant aux effets de caustics.
+Storage: A photon is only stored in the photon map under a specific condition: it must first interact with a specular (reflective or refractive) surface and then subsequently hit a diffuse (matte) surface. This ensures that the map only contains photons that contribute to the caustic effect. Each stored photon contains its final position and the power it carries.
 
-À la fin de cette passe, nous obtenons un nuage de points en 3D, où chaque point représente un photon stocké avec sa position et l'énergie lumineuse qu'il transporte.
+At the end of this pass, we have a point cloud, the photon map, which represents the caustic illumination deposited throughout the scene.
 
-### Passe 2 : L'Estimation de la Radiance (Phase de Rendu)
-La deuxième étape a lieu pendant le rendu final de l'image.
 
-Intersection : Lorsqu'un rayon lancé depuis la caméra frappe une surface en un point P, le moteur de rendu calcule l'éclairage direct comme d'habitude. Pour ajouter les caustics, il doit estimer l'énergie lumineuse déposée par les photons autour de ce point P.
+### Part 2: Radiance Estimation (Final Rendering)
+The second pass occurs during the rendering of the final image. The previously generated photon map is used to calculate the final caustic contribution for each pixel.
 
-Recherche des Voisins : Pour ce faire, le moteur interroge la carte de photons. Il recherche efficacement les k photons les plus proches du point P (par exemple, les 50 plus proches). Cette recherche est rendue extrêmement rapide grâce à une structure de données optimisée appelée k-d tree.
+Intersection Point: When a camera ray hits a diffuse surface at a specific point, the renderer needs to determine how much caustic light is illuminating that point.
 
-Estimation de la Radiance : Une fois les k plus proches voisins trouvés, le système mesure la distance jusqu'au photon le plus éloigné parmi eux. Cette distance définit le rayon r d'une petite sphère d'influence autour du point P.
+Nearest Neighbor Search: To do this, it queries the photon map to find a fixed number of the nearest photons to the intersection point (e.g., the 50 closest). This search is performed with extreme efficiency using a k-d tree data structure, which spatially organizes the photons.
 
-L'énergie de tous les photons à l'intérieur de cette sphère est additionnée.
+Radiance Calculation: Once the nearest photons are found, the algorithm calculates the distance to the farthest photon in that group. This distance defines the radius of a circle around the intersection point.
 
-Cette énergie totale est ensuite divisée par la surface de la sphère (πr²).
+The power of all photons within this circle is summed up.
 
-Le résultat est une estimation de la densité de lumière, ou radiance, qui correspond à l'intensité de l'effet de caustic à cet endroit précis. Cette couleur est alors ajoutée à la couleur finale du pixel.
+This total power is then divided by the area of the circle (πr²).
 
-En combinant ces deux passes, le système peut recréer de manière réaliste et efficace les motifs lumineux complexes des caustics.
+The result is a density estimation of the light energy, which represents the intensity and color of the caustics at that point. This calculated color is then added to the final color of the pixel being rendered.
+
+Result
