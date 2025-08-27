@@ -26,7 +26,7 @@
 
 ## Lighting, Caustics & Ambiant
 - [Lights](Lights)
-- [Caustics and Photon Mapping](Caustics)
+- [Caustics and Photon Mapping](Caustics-and-Photon-Mapping)
 - [Ambiant](Skybox (and MIS))
 
 ## Acceleration Structures
