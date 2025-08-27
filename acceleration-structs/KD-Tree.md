@@ -11,8 +11,8 @@ The partitioning is performed by splitting the set of photons along a plane perp
 
 2. Median Splitting:
 For a given set of photons and a given axis, the algorithm finds the median photon along that axis. This median photon acts as the pivot for the partition.
-* All photons with a smaller coordinate value on that axis are placed in the "left" child node.
-* All photons with a larger coordinate value are placed in the "right" child node.
+      * All photons with a smaller coordinate value on that axis are placed in the "left" child node.
+      * All photons with a larger coordinate value are placed in the "right" child node.
 
 3. Nodes: This process generates two types of nodes:
 * ***Internal Nodes***: These nodes store the splitting axis (X, Y, or Z), the position of the splitting plane (the median's coordinate), and pointers to their left and right children.
