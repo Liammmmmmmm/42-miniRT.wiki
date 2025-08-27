@@ -4,9 +4,9 @@ Caustics are the intricate patterns of light created when light rays are focused
 
 ## Part 1: Photon Tracing (Building the Photon Map)
 
-Emission: For each light source, a large number of energy packets, called photons, are emitted in random directions. Each photon carries a fraction of the light's total power and color.
+#### Emission: For each light source, a large number of energy packets, called photons, are emitted in random directions. Each photon carries a fraction of the light's total power and color.
 
-Tracing: Each photon is traced through the scene from the light source. As it intersects with objects, its path is altered based on the material properties of the surface it hits:
+#### Tracing: Each photon is traced through the scene from the light source. As it intersects with objects, its path is altered based on the material properties of the surface it hits:
 
 * **Reflection**: If the surface is metallic or reflective, the photon bounces off according to the laws of reflection.
 
