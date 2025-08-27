@@ -2,6 +2,8 @@
 
 Scenes in this path tracer are defined using a plain text configuration file with a custom syntax. The file must have the extension `.rt`. Each line defines a resource or object, prefixed by a type identifier such as `tex`, `mat`, `sp`, `pl`, etc. The format is human-readable and easy to modify manually or generate programmatically.
 
+![caustic exemple](https://imgur.com/k5wwCGw.png)
+
 ### Overview
 
 A complete scene typically contains:
