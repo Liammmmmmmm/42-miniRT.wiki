@@ -6,17 +6,15 @@ The primary advantage of a k-d tree is its ability to perform spatial queries, m
 ### Tree Construction
 The k-d tree is built once, after all photons have been traced and stored. The process recursively partitions the set of photons.
 
-#### Axis Cycling:
+1. Axis Cycling:
 The partitioning is performed by splitting the set of photons along a plane perpendicular to one of the coordinate axes. The axis of division cycles with each level of depth in the tree: first the X-axis, then the Y-axis, then the Z-axis, and so on.
 
-#### Median Splitting:
+2. Median Splitting:
 For a given set of photons and a given axis, the algorithm finds the median photon along that axis. This median photon acts as the pivot for the partition.
+* All photons with a smaller coordinate value on that axis are placed in the "left" child node.
+* All photons with a larger coordinate value are placed in the "right" child node.
 
-All photons with a smaller coordinate value on that axis are placed in the "left" child node.
-
-All photons with a larger coordinate value are placed in the "right" child node.
-
-Nodes: This process generates two types of nodes:
+3. Nodes: This process generates two types of nodes:
 * ***Internal Nodes***: These nodes store the splitting axis (X, Y, or Z), the position of the splitting plane (the median's coordinate), and pointers to their left and right children.
 * ***Leaf Nodes***: When a node contains fewer photons than a predefined threshold, the partitioning stops, and that node becomes a leaf. It directly stores a small list of the photons within its spatial region.
 
