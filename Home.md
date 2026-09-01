@@ -79,3 +79,5 @@ This wiki gathers the technical documentation for all major parts of the project
 
 ![Primitives](https://imgur.com/zx3LZ4E.png)
 > Here are our magnificient primitives (no plane are present however).
+
+:)
